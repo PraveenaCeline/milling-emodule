@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Milling Machine E-Module</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a workshop manual you can trust, calm and direct
+   IDEA a printed machine-shop manual bound as a flipbook, with coloured thumb tabs per unit and safety-yellow covers
+   PICTURE one drawn knee-type vertical milling machine, reused as cover art, parts diagram and hazard scene; working animations of the cut
+   COLOUR safety yellow #ffc629 covers, slate #1e2a32 machine, paper pages, six unit colours on tabs and headers
+   TYPE Barlow Semi Condensed (signage lettering) for headings + Barlow for text
+   LAYOUT laptop: two-page spread with tabs at the fore-edge; phone: one page at a time, swipe to turn */
+:root{color-scheme:light dark;--y:#ffc629;--slate:#1e2a32;--stage:light-dark(#cfc8b8,#0d1216);--paper:light-dark(#fffdf8,#1a2127);--ink:light-dark(#1b232a,#e8ecef);--mut:light-dark(#56616b,#a7b2ba);--line:light-dark(#e2dccf,#34414b);--tint:light-dark(#f3efe6,#222b32);--u0:#1e2a32;--u1:#c43a2f;--u2:#2462a6;--u3:#5d4aa0;--u4:#a65c00;--u5:#16735a;--u6:#a33169;--u7:#1e2a32;--ok:#1d8a4e;--bad:#c43a2f;--hd:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--stage);color:var(--ink);font:15px/1.5 Barlow,Arial,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.bar{display:flex;align-items:center;gap:8px;padding:6px max(10px,env(safe-area-inset-left,0px));background:var(--slate);color:#fff}
+.bar .nm{font:700 17px/1.1 var(--hd);margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .nm i{display:inline-block;width:14px;height:14px;background:var(--y);border-radius:3px;margin-right:8px;vertical-align:-1px}
+.tb{min-height:40px;min-width:44px;padding:0 12px;border:1px solid #ffffff33;background:#ffffff12;border-radius:8px;color:#fff;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.tb:hover{background:#ffffff26}
+.tb.on{background:var(--y);color:var(--slate);border-color:var(--y)}
+.tb svg{width:18px;height:18px}
+#pgn{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;color:#ffffffcc;padding:0 6px}
+.bot{gap:12px}
+.nav{min-height:44px;min-width:96px;border:0;border-radius:10px;background:var(--y);color:var(--slate);font:700 16px var(--hd);padding:0 16px}
+.nav:disabled{opacity:.35;cursor:default}
+.prog{flex:1;height:10px;background:#ffffff1f;border-radius:6px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--y);transition:width .4s}
+#stage{position:relative;overflow:hidden;display:grid;place-items:center;touch-action:pan-y}
+#book{position:relative;perspective:2400px}
+.slot,.leaf{position:absolute;top:0;height:100%}
+.double #sL{left:0;width:50%}.double #sR{left:50%;width:50%}
+.single #sL{display:none}.single #sR{left:0;width:100%}
+.slot>.pg,.face>.pg{box-shadow:0 2px 14px #0003}
+.slot.empty{pointer-events:none}
+.leaf{z-index:5;transform-style:preserve-3d}
+.leaf.r{left:50%;width:50%;transform-origin:left center}
+.leaf.l{left:0;width:50%;transform-origin:right center}
+.leaf.s{left:0;width:100%;transform-origin:left center}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.bk{transform:rotateY(180deg)}
+.pg{position:absolute;inset:0;background:var(--paper);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;--uc:var(--u0);display:flex;flex-direction:column}
+.pg>*{flex:none}
+.double #sL .pg,.leaf.l .fr .pg,.leaf.r .bk .pg{background-image:linear-gradient(270deg,#0000001f,#0000 7%);border-radius:6px 0 0 6px}
+.double #sR .pg,.leaf.r .fr .pg,.leaf.l .bk .pg{background-image:linear-gradient(90deg,#00000026,#0000 7%);border-radius:0 6px 6px 0}
+.pg.blank{background-color:var(--paper)}
+.pg[data-u="1"]{--uc:var(--u1)}.pg[data-u="2"]{--uc:var(--u2)}.pg[data-u="3"]{--uc:var(--u3)}.pg[data-u="4"]{--uc:var(--u4)}.pg[data-u="5"]{--uc:var(--u5)}.pg[data-u="6"]{--uc:var(--u6)}
+#src{display:none}
+.ph{border-top:10px solid var(--uc);padding:16px 26px 8px}
+.ph .ut{font:700 14px var(--hd);color:var(--uc)}
+.ph h2{font:800 clamp(24px,3.2vw,30px)/1.05 var(--hd);margin:2px 0 0;letter-spacing:-.01em;text-wrap:balance}
+.pc{padding:6px 26px 8px}
+.pc p{margin:0 0 10px}
+.pf{position:sticky;bottom:0;margin-top:auto;height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:13px;color:var(--mut);border-top:1px solid var(--line);background:var(--paper)}
+.pf b{color:var(--uc);font:700 15px var(--hd)}
+.pf::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:0}
+.pg.more .pf::before{content:"Scroll for more";height:40px;padding-top:16px;text-align:center;font-size:13px;font-weight:600;color:var(--mut);background:linear-gradient(#0000,var(--paper) 60%);pointer-events:none}
+h3{font:700 19px/1.15 var(--hd);margin:12px 0 6px}
+.lead{font-size:16px}
+.mut{color:var(--mut)}
+.small{font-size:13px}
+.safety{border-left:5px solid var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--paper));padding:9px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+.safety b{color:var(--bad)}
+.tip{border-left:5px solid var(--uc);background:var(--tint);padding:9px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+.box{background:var(--tint);border-radius:10px;padding:10px 12px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:430px){.g2,.g3{grid-template-columns:minmax(0,1fr)}.res{order:-1}}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{font-weight:700}
+.num{white-space:nowrap;text-align:right!important;font-variant-numeric:tabular-nums}
+ol.steps{list-style:none;padding:0;margin:6px 0;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:6px 0 6px 38px;border-bottom:1px solid var(--line)}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:6px;width:27px;height:27px;border-radius:50%;background:var(--uc);color:#fff;font:700 15px/27px var(--hd);text-align:center}
+ol.steps li em{display:block;font-style:normal;font-size:13px;color:var(--bad);font-weight:600}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--uc);background:var(--uc);color:#fff;font-weight:700}
+.btn.ghost{background:transparent;color:var(--uc)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fig svg{display:block;width:100%;height:auto}
+/* covers */
+.pg.cover{background:var(--y)!important;color:var(--slate);padding:28px 30px 20px;display:flex;flex-direction:column}
+.cover .crs{font:700 15px/1.3 var(--hd)}
+.cover h1{font:800 clamp(36px,5vw,50px)/1 var(--hd);margin:10px 0 12px;letter-spacing:-.02em}
+.stripe{height:14px;background:repeating-linear-gradient(-45deg,var(--slate) 0 14px,var(--y) 14px 28px);border-radius:3px;margin:4px 0 14px}
+.cover .art{flex:1 1 auto;min-height:160px;display:grid;place-items:center}
+.cover .art svg{max-height:100%;width:100%}
+#p0 .art{position:relative;min-height:240px;margin:-6px -20px -10px}
+#p0 .stripe{margin-bottom:10px}
+#p0>p{margin-bottom:0!important}
+#p0 h1{margin-bottom:10px}
+.back .art{position:relative;margin:4px -10px 14px}.back .art svg{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+#p0 .art svg{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+.cover .by{display:flex;justify-content:space-between;align-items:end;gap:10px;font-weight:600;font-size:14px}
+.cover .open{background:var(--slate);color:var(--y);border:0;border-radius:10px;min-height:46px;padding:0 18px;font:800 17px var(--hd)}
+/* unit opener */
+.opener{background:var(--uc)!important;color:#fff;padding:30px 28px;display:flex;flex-direction:column;gap:12px}
+.opener .big{font:800 120px/0.85 var(--hd);opacity:.95}
+.opener h2{font:800 40px/1 var(--hd);margin:0;letter-spacing:-.02em}
+.opener ul{margin:0;padding-left:20px;font-size:16px}
+.opener .q{margin-top:auto;background:#00000026;border-radius:10px;padding:12px 14px;font-size:16px}
+.opener .q small{display:block;font-size:13px;opacity:.85;margin-top:4px}
+.opener .time{font-weight:700}
+.opener .gm{position:absolute;right:-20px;top:26px;width:46%;opacity:.14;pointer-events:none}
+.opener>*:not(.gm){position:relative}
+.opener .pf{position:sticky;margin:auto -28px -30px;background:var(--uc);color:#ffffffcc;border-color:#ffffff40}.opener .pf b{color:#fff}
+/* hotspots */
+.hs circle{fill:var(--y);stroke:var(--slate);stroke-width:2.5;cursor:pointer}
+.hs text{font:700 13px var(--hd);text-anchor:middle;fill:var(--slate);pointer-events:none}
+.hs.on circle{fill:var(--uc);stroke:#fff}.hs.on text{fill:#fff}
+.hs:focus{outline:none}.hs:focus-visible circle{stroke:var(--uc);stroke-width:4}
+.hinfo{background:var(--tint);border-left:5px solid var(--uc);border-radius:0 8px 8px 0;padding:8px 12px;min-height:62px;margin:6px 0}
+.hinfo b{display:block;font-family:var(--hd);font-size:17px}
+.hnames{display:flex;flex-wrap:wrap;gap:5px}
+.hnames button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 10px;font-size:13px;min-height:32px}
+.hnames button b{color:var(--uc)}
+.hnames button.on{background:var(--uc);color:#fff;border-color:var(--uc)}.hnames button.on b{color:#fff}
+/* quiz */
+.qq{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px;background:var(--paper)}
+.qt{font-weight:600;margin:0 0 6px!important}
+.op{display:grid;gap:5px}
+.op button{text-align:left;border:1px solid var(--line);background:var(--tint);border-radius:8px;padding:8px 10px;min-height:40px}
+.op button:hover:not(:disabled){border-color:var(--uc)}
+.op button.ok{background:color-mix(in srgb,var(--ok) 18%,var(--paper));border-color:var(--ok);font-weight:700}
+.op button.no{background:color-mix(in srgb,var(--bad) 15%,var(--paper));border-color:var(--bad);text-decoration:line-through}
+.op button:disabled{cursor:default}
+.ex{font-size:14px;margin:8px 0 0!important}
+.ex b.y{color:var(--ok)}.ex b.n{color:var(--bad)}
+.qres{border-radius:10px;padding:12px;background:var(--slate);color:#fff;margin-bottom:10px}
+.qres b{font:800 22px var(--hd);color:var(--y)}
+.qres .btn{border-color:var(--y);background:var(--y);color:var(--slate);margin-top:8px}
+.qbar{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:4px 0 10px}.qbar i{display:block;height:100%;background:var(--uc)}
+/* map */
+.map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mc{border:0;border-radius:10px;padding:10px 12px;text-align:left;color:#fff;min-height:88px;position:relative}
+.mc small{display:block;font-weight:600;opacity:.9}
+.mc b{display:block;font:800 19px/1.05 var(--hd);margin:2px 0}
+.mc span{font-size:13px;opacity:.92;display:block;padding-right:26px}
+.mc .tk{position:absolute;right:10px;top:10px;width:24px;height:24px;border-radius:50%;border:2px solid #ffffffaa}
+.mc.done .tk{background:#fff}.mc.done .tk::after{content:"";position:absolute;left:7px;top:2px;width:6px;height:12px;border:solid var(--ok);border-width:0 3px 3px 0;transform:rotate(45deg)}
+/* video */
+.vid{border-radius:10px;overflow:hidden;background:var(--slate);color:#fff;margin:8px 0}
+.vid .ph16{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:10px;background:radial-gradient(circle at 50% 45%,#34444f,#1a242b)}
+.vid .ph16 svg{width:54px;height:54px}
+.vid .cap{padding:8px 12px;font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.vid .cap b{font-size:14px}
+.vid video,.vid iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.vid details{padding:0 12px 10px;font-size:13px}.vid summary{cursor:pointer;color:var(--y);font-weight:600;min-height:28px}
+.vid a{color:var(--y)}
+/* exercises */
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--ok);margin:1px 0 0}
+.okmsg{display:none;background:color-mix(in srgb,var(--ok) 15%,var(--paper));border:1px solid var(--ok);border-radius:8px;padding:8px 12px;font-weight:700;color:var(--ok);margin:8px 0}
+.okmsg.show{display:block}
+.dro{background:#141b17;border:4px solid #2b333a;border-radius:10px;padding:8px 12px;color:#62e392;font:600 20px/1.35 ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+.dro div{display:flex;justify-content:space-between;gap:10px}.dro span{color:#ffffff99}
+.ctl{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));gap:5px;align-items:center}
+.ctl b{font:700 16px var(--hd)}
+.ctl button,.seg button{min-height:42px;border:1px solid var(--line);border-radius:8px;background:var(--tint);font-weight:700}
+.ctl button:active{background:var(--uc);color:#fff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:0 12px;min-height:38px}
+.seg button.on{background:var(--uc);color:#fff}
+.warn{min-height:44px;font-size:14px;font-weight:600;color:var(--bad);margin:6px 0}
+.warn.ok{color:var(--ok)}
+.fld{display:grid;gap:3px;font-size:14px;font-weight:600}
+.fld input,.fld select{min-height:42px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--paper);font-size:16px;font-weight:500}
+input[type=range]{width:100%;accent-color:var(--u4);min-height:30px}
+.res{background:var(--slate);color:#fff;border-radius:12px;padding:12px 14px}
+.res .n{font:800 clamp(40px,6vw,56px)/1 var(--hd);color:var(--y);font-variant-numeric:tabular-nums}
+.res .n small{font-size:20px;color:#fff}
+.gauge{height:12px;background:#ffffff26;border-radius:6px;overflow:hidden;margin:8px 0 4px}.gauge i{display:block;height:100%;background:var(--y);transition:width .3s}
+.sum{font-size:14px;font-variant-numeric:tabular-nums}
+.match .mr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 20px;gap:8px;align-items:center;padding:4px 0}
+.match select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font-size:15px;padding:0 6px;width:100%}
+.mk{width:18px;height:18px;border-radius:50%}
+.mk.y{background:var(--ok)}.mk.n{background:var(--bad)}
+.order li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 6px;border:1px solid var(--line);border-radius:8px;margin-bottom:4px;background:var(--paper);font-size:14px}
+.order ol{list-style:none;padding:0;margin:6px 0}
+.order .ix{font:700 16px var(--hd);color:var(--uc);text-align:center}
+.order li.y{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--paper))}
+.order li.n{border-color:var(--bad)}
+.order .ud{display:flex;gap:4px}.order .ud button{width:36px;height:36px;border:1px solid var(--line);border-radius:7px;background:var(--tint);font-weight:800}
+.vern{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#f7f3e8}
+.vern svg{display:block;height:150px}
+.cardc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--paper)}
+.cardc svg{display:block;width:100%;height:auto;margin-bottom:6px;border-radius:6px}
+.cardc b{font-family:var(--hd);font-size:17px;display:block}
+.cardc p{font-size:13.5px;margin:2px 0!important}
+.anim{border-radius:10px;background:light-dark(#eef2f4,#11181d);overflow:hidden}
+.spin{transform-box:fill-box;transform-origin:center;animation:sp 1.2s linear infinite}
+.spin.rev{animation-direction:reverse}
+@keyframes sp{to{transform:rotate(360deg)}}
+.slide{animation:sl 1.4s linear infinite}
+@keyframes sl{to{transform:translateX(-24px)}}
+.slide.r{animation-name:sr}
+@keyframes sr{to{transform:translateX(24px)}}
+.ud-svg .dn{display:none}.ud-svg.down .dn{display:inline}.ud-svg.down .up{display:none}
+.hz{cursor:pointer}.hz .ring{fill:none;stroke:var(--bad);stroke-width:3;stroke-dasharray:5 4}
+.hz.found .ring{stroke:var(--ok);stroke-dasharray:none;stroke-width:4}
+.hzl li{padding:3px 0}.hzl li.found{color:var(--ok);font-weight:700}.hzl li:not(.found) span{filter:blur(4px)}
+.cert{position:relative;padding:6px;background:linear-gradient(135deg,#1f2d6b,#2b3f8f 50%,#1f2d6b);border-radius:4px;color:#1b232a;text-align:center;box-shadow:0 8px 20px #00000033;color-scheme:light}
+.cert .cf{position:relative;overflow:hidden;background:#fffaf0 radial-gradient(ellipse at 50% 40%,#fffdf7 0 45%,#f7eedb 100%);border:1.5px solid #b8892b;padding:16px 22px 12px}
+.cert .cf::before{content:"";position:absolute;inset:7px;border:1px solid #d8b86a;pointer-events:none}
+.cert .cf::after{content:"";position:absolute;left:50%;top:52%;width:62%;aspect-ratio:1;transform:translate(-50%,-50%);background:url(img/uthm-logo.png) center/contain no-repeat;opacity:.045;pointer-events:none}
+.cert .cf>*{position:relative;z-index:1}
+.cert .cn{position:absolute;width:34px;height:34px;z-index:1}.cert .cn.a{left:4px;top:4px}.cert .cn.b{right:4px;top:4px;transform:scaleX(-1)}.cert .cn.c{left:4px;bottom:4px;transform:scaleY(-1)}.cert .cn.d{right:4px;bottom:4px;transform:scale(-1)}
+.cert .lg{display:block;width:118px;margin:0 auto 4px}
+.cert .fac{font:700 11px/1.3 var(--hd);letter-spacing:.06em;text-transform:uppercase;color:#1f2d6b}
+.cert .t{font:700 30px/1 Georgia,"Times New Roman",serif;color:#1f2d6b;margin-top:8px;letter-spacing:.02em}
+.cert .t2{font:700 12px var(--hd);letter-spacing:.32em;text-transform:uppercase;color:#b8892b;margin-top:3px}
+.cert .orn{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px auto 4px;width:60%}.cert .orn i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#b8892b,transparent)}.cert .orn b{width:7px;height:7px;background:#c8102e;transform:rotate(45deg)}
+.cert .pr{font:italic 13px Georgia,serif;color:#56616b;margin:2px 0 0}
+.cert .nm2{font:italic 700 27px/1.15 Georgia,"Times New Roman",serif;color:#7a1f45;border-bottom:1.5px solid #b8892b;padding:4px 0 3px;margin:2px auto 3px;max-width:82%;overflow-wrap:anywhere}
+.cert .mt{font:600 11.5px var(--hd);letter-spacing:.08em;color:#56616b}
+.cert .bd{font-size:12.5px;margin:6px 0 0;color:#333d45}.cert .md{font:800 17px/1.15 var(--hd);color:#1f2d6b;margin-top:2px}
+.cert .sts{display:flex;justify-content:center;gap:8px;margin:9px 0 2px}.cert .sts div{border:1px solid #d8b86a;background:#fffdf7cc;border-radius:6px;padding:4px 10px;font-size:10.5px;line-height:1.2;color:#56616b;min-width:78px}.cert .sts b{display:block;font:800 16px var(--hd);color:#1f2d6b}
+.cert .badge{display:inline-block;width:auto;height:auto;border-radius:999px;padding:3px 14px;margin-top:6px;font-size:12px!important;background:#c8102e;color:#fff;letter-spacing:.04em}
+.cert .ft{display:grid;grid-template-columns:1fr 62px 1fr;align-items:end;gap:10px;margin-top:8px}
+.cert .sg{font-size:10.5px;color:#56616b}.cert .sg span{display:block;border-top:1px solid #1b232a;padding-top:3px;margin-top:2px}.cert .sg em{display:block;font:italic 13px Georgia,serif;color:#1b232a;min-height:17px}
+.cert .seal{width:62px;height:62px}
+#cdl{position:fixed;inset:0;z-index:9999;background:#000000b3;display:none;align-items:center;justify-content:center;padding:16px}
+#cdl.on{display:flex}#cdl .bx{background:#fffdf8;color:#1b232a;border-radius:12px;padding:14px;max-width:min(920px,100%);max-height:100%;overflow:auto;text-align:center;color-scheme:light}
+#cdl img{display:block;width:100%;height:auto;border-radius:4px;box-shadow:0 4px 14px #0003;margin:8px 0}
+#cdl p{margin:4px 0;font-size:14px}#cdl .row{justify-content:center}
+
+.badge{display:inline-grid;place-items:center;text-align:center;padding:10px;width:100px;height:100px;font-size:14px!important;border-radius:50%;background:var(--y);color:var(--slate);font:800 15px/1.05 var(--hd);border:5px solid var(--slate);margin:6px auto}
+.qr{width:150px;height:150px;background:#fff;border-radius:8px;display:grid;place-items:center;padding:6px;color:#333;font-size:13px;text-align:center;flex:none}
+.qr img,.qr canvas{width:100%!important;height:auto!important}
+.refs{font-size:13px;padding-left:18px}.refs li{margin-bottom:4px}
+.adie{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.adie div{background:var(--tint);border-radius:8px;padding:6px;font-size:12.5px;line-height:1.3}
+.adie b{display:block;font:800 22px var(--hd);color:var(--u2)}
+@media(max-width:430px){.adie{grid-template-columns:repeat(2,minmax(0,1fr))}.ph,.pc,.pf{padding-left:16px;padding-right:16px}}
+/* tabs, toc */
+#tabs{position:absolute;display:flex;flex-direction:column;gap:4px;z-index:6}
+#tabs button{width:34px;height:54px;border:0;border-radius:0 8px 8px 0;color:#fff;font:800 18px var(--hd);opacity:.8;transition:width .2s}
+#tabs button.on{width:44px;opacity:1}
+.single~#tabs,#tabs.hide{display:none}
+#toc{position:absolute;inset:0;z-index:20;display:none;background:#0008}
+#toc.open{display:block}
+#toc .in{position:absolute;right:0;top:0;bottom:0;width:min(360px,92vw);background:var(--paper);overflow:auto;padding:14px 16px}
+#toc h3{margin-top:4px}
+#toc button.it{display:flex;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:8px 4px;min-height:40px;align-items:center}
+#toc button.it b{min-width:24px;color:var(--mut);font-variant-numeric:tabular-nums}
+#toc button.it.cur{background:var(--tint)}
+#toc .u{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none}
+@media(prefers-reduced-motion:reduce){.spin,.slide{animation:none}}
+@media(max-width:600px){.bar .nm span{display:none}.tb .lb{display:none}.nav{min-width:64px}}
+
+.clogo{width:150px;margin:0 0 10px auto}.clogo img{display:block;width:100%;height:auto}
+.stripe.red{background:repeating-linear-gradient(-45deg,#d7262e 0 14px,var(--y) 14px 28px)}
+.realfig svg{display:block;width:100%;height:auto;border-radius:8px}
+.realfig .hs circle{stroke:#fff;stroke-width:3}
+.cardc img.cimg{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:6px;margin-bottom:6px}
+.cardc img.cimg.fit{object-fit:contain;background:#fff;padding:4px}
+.msim{margin:6px 0 0}.msim svg{display:block;width:100%;height:auto}
+.msim .mv{transition:transform .35s ease}
+@media (prefers-reduced-motion:reduce){.msim .mv{transition:none}}
+.cutsel{flex-wrap:wrap;margin:2px 0 6px}.cutsel button{min-height:36px;padding:0 10px;font-size:13.5px}
+.accg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:2px 0 6px}
+.cardc.acc img{display:block;width:100%;aspect-ratio:4/3;border-radius:6px;margin-bottom:6px;background:#fff}
+.cardc.acc img.cover{object-fit:cover}.cardc.acc img.contain{object-fit:contain;padding:3px}
+.cardc.acc b{font-size:15px}
+.cardc.acc p{font-size:13px;line-height:1.35}
+.cardc img.dimg{display:block;width:100%;aspect-ratio:120/56;object-fit:cover;border-radius:6px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<g id="hw"><circle r="14" fill="none" stroke="#2b333a" stroke-width="4"/><path d="M-14 0h28M0-14v28" stroke="#2b333a" stroke-width="2.5"/><circle cx="10" cy="-10" r="3.5" fill="#2b333a"/></g>
+<symbol id="mill" viewBox="0 0 420 510">
+<ellipse cx="228" cy="496" rx="160" ry="8" fill="#00000026"/>
+<rect x="110" y="452" width="232" height="40" rx="4" fill="#2b333a"/><rect x="110" y="452" width="232" height="5" fill="#46525b"/>
+<rect x="232" y="118" width="106" height="334" fill="#5b7a8c"/><rect x="232" y="118" width="10" height="334" fill="#7f9cad"/><rect x="322" y="118" width="16" height="334" fill="#4a6576"/>
+<rect x="150" y="98" width="196" height="34" rx="6" fill="#6a8a9c"/><rect x="152" y="98" width="192" height="6" rx="3" fill="#8aa6b6"/>
+<rect x="168" y="38" width="74" height="62" rx="12" fill="#4c6677"/><path d="M180 54h50M180 66h50M180 78h50" stroke="#3a5262" stroke-width="5" stroke-linecap="round"/>
+<rect x="197" y="20" width="16" height="20" rx="3" fill="#2b333a"/>
+<rect x="150" y="132" width="98" height="112" rx="10" fill="#7a97a8"/><rect x="230" y="134" width="16" height="108" rx="6" fill="#6a8698"/>
+<circle cx="176" cy="162" r="10" fill="#2b333a"/><path d="M176 162v-8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="198" y="155" width="18" height="13" rx="2" fill="#1b2a20"/><circle cx="207" cy="161.5" r="3.5" fill="#62e392"/>
+<rect x="140" y="176" width="12" height="32" rx="3" fill="#2b333a"/><rect x="142" y="180" width="8" height="10" rx="1.5" fill="#d7352a"/>
+<path d="M222 152l18-12" stroke="#2b333a" stroke-width="5" stroke-linecap="round"/><circle cx="240" cy="140" r="5" fill="#2b333a"/>
+<circle cx="212" cy="226" r="6" fill="#2b333a"/><path d="M212 226h12" stroke="#2b333a" stroke-width="4" stroke-linecap="round"/>
+<circle cx="248" cy="196" r="7" fill="#2b333a"/><path d="M248 196l44-18M248 196l26 34" stroke="#2b333a" stroke-width="5" stroke-linecap="round"/><circle cx="292" cy="178" r="6" fill="#2b333a"/><circle cx="274" cy="230" r="6" fill="#2b333a"/>
+<rect x="187" y="244" width="26" height="30" fill="#c9d3d9"/><rect x="187" y="244" width="6" height="30" fill="#e3e9ec"/>
+<rect x="183" y="274" width="34" height="10" fill="#8b969d"/>
+<rect x="172" y="284" width="56" height="14" rx="2" fill="#39444c"/><path d="M176 298h6M188 298h6M200 298h6M212 298h6M222 298h4" stroke="#e0a33a" stroke-width="4"/>
+<rect x="160" y="330" width="86" height="20" rx="2" fill="#2f383f"/><rect x="166" y="310" width="12" height="22" fill="#2f383f"/><rect x="228" y="310" width="12" height="22" fill="#2f383f"/>
+<rect x="179" y="322" width="48" height="5" fill="#b8c2c8"/><rect x="180" y="306" width="46" height="16" fill="#e0a33a"/><rect x="180" y="306" width="46" height="3" fill="#f3c871"/>
+<path d="M246 340h26M272 328v24" stroke="#2f383f" stroke-width="5" stroke-linecap="round"/>
+<rect x="66" y="350" width="300" height="14" rx="2" fill="#b9c4cb"/><path d="M70 355h292M70 360h292" stroke="#94a1a9" stroke-width="1.5"/>
+<use href="#hw" x="50" y="357"/><use href="#hw" x="382" y="357"/>
+<rect x="136" y="364" width="176" height="22" fill="#4f6b7c"/><rect x="136" y="364" width="176" height="4" fill="#6a8698"/>
+<rect x="150" y="386" width="150" height="66" fill="#5b7a8c"/><rect x="150" y="386" width="8" height="66" fill="#7f9cad"/>
+<use href="#hw" x="225" y="414"/>
+<circle cx="175" cy="434" r="9" fill="none" stroke="#2b333a" stroke-width="4"/><path d="M175 434l16 10" stroke="#2b333a" stroke-width="4" stroke-linecap="round"/><circle cx="191" cy="444" r="4" fill="#2b333a"/>
+<path d="M338 150h14" stroke="#2b333a" stroke-width="5"/><rect x="350" y="122" width="64" height="54" rx="5" fill="#20282e"/><rect x="356" y="128" width="52" height="42" rx="2" fill="#0f1a14"/><path d="M361 138h40M361 149h40M361 160h40" stroke="#59e08d" stroke-width="4"/>
+<rect x="296" y="200" width="28" height="28" rx="4" fill="#ffc629"/><circle cx="310" cy="214" r="9" fill="#d7352a"/><circle cx="307" cy="211" r="3" fill="#ff8a80"/>
+</symbol>
+<symbol id="millg" viewBox="0 0 420 510">
+<ellipse cx="228" cy="496" rx="160" ry="8" fill="#00000026"/>
+<rect x="110" y="452" width="232" height="40" rx="4" fill="#2b333a"/><rect x="110" y="452" width="232" height="5" fill="#46525b"/>
+<rect x="232" y="118" width="106" height="334" fill="#529569"/><rect x="232" y="118" width="10" height="334" fill="#77b58c"/><rect x="322" y="118" width="16" height="334" fill="#427e57"/>
+<rect x="150" y="98" width="196" height="34" rx="6" fill="#61a577"/><rect x="152" y="98" width="192" height="6" rx="3" fill="#82be96"/>
+<rect x="168" y="38" width="74" height="62" rx="12" fill="#447f59"/><path d="M180 54h50M180 66h50M180 78h50" stroke="#336947" stroke-width="5" stroke-linecap="round"/>
+<rect x="197" y="20" width="16" height="20" rx="3" fill="#2b333a"/>
+<rect x="150" y="132" width="98" height="112" rx="10" fill="#72b087"/><rect x="230" y="134" width="16" height="108" rx="6" fill="#62a078"/>
+<circle cx="176" cy="162" r="10" fill="#2b333a"/><path d="M176 162v-8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="198" y="155" width="18" height="13" rx="2" fill="#1b2a20"/><circle cx="207" cy="161.5" r="3.5" fill="#62e392"/>
+<rect x="140" y="176" width="12" height="32" rx="3" fill="#2b333a"/><rect x="142" y="180" width="8" height="10" rx="1.5" fill="#d7352a"/>
+<path d="M222 152l18-12" stroke="#2b333a" stroke-width="5" stroke-linecap="round"/><circle cx="240" cy="140" r="5" fill="#2b333a"/>
+<circle cx="212" cy="226" r="6" fill="#2b333a"/><path d="M212 226h12" stroke="#2b333a" stroke-width="4" stroke-linecap="round"/>
+<circle cx="248" cy="196" r="7" fill="#2b333a"/><path d="M248 196l44-18M248 196l26 34" stroke="#2b333a" stroke-width="5" stroke-linecap="round"/><circle cx="292" cy="178" r="6" fill="#2b333a"/><circle cx="274" cy="230" r="6" fill="#2b333a"/>
+<rect x="187" y="244" width="26" height="30" fill="#c9d3d9"/><rect x="187" y="244" width="6" height="30" fill="#e3e9ec"/>
+<rect x="183" y="274" width="34" height="10" fill="#8b969d"/>
+<rect x="172" y="284" width="56" height="14" rx="2" fill="#39444c"/><path d="M176 298h6M188 298h6M200 298h6M212 298h6M222 298h4" stroke="#e0a33a" stroke-width="4"/>
+<rect x="160" y="330" width="86" height="20" rx="2" fill="#2f383f"/><rect x="166" y="310" width="12" height="22" fill="#2f383f"/><rect x="228" y="310" width="12" height="22" fill="#2f383f"/>
+<rect x="179" y="322" width="48" height="5" fill="#b8c2c8"/><rect x="180" y="306" width="46" height="16" fill="#e0a33a"/><rect x="180" y="306" width="46" height="3" fill="#f3c871"/>
+<path d="M246 340h26M272 328v24" stroke="#2f383f" stroke-width="5" stroke-linecap="round"/>
+<rect x="66" y="350" width="300" height="14" rx="2" fill="#b9c4cb"/><path d="M70 355h292M70 360h292" stroke="#94a1a9" stroke-width="1.5"/>
+<use href="#hw" x="50" y="357"/><use href="#hw" x="382" y="357"/>
+<rect x="136" y="364" width="176" height="22" fill="#47845c"/><rect x="136" y="364" width="176" height="4" fill="#62a078"/>
+<rect x="150" y="386" width="150" height="66" fill="#529569"/><rect x="150" y="386" width="8" height="66" fill="#77b58c"/>
+<use href="#hw" x="225" y="414"/>
+<circle cx="175" cy="434" r="9" fill="none" stroke="#2b333a" stroke-width="4"/><path d="M175 434l16 10" stroke="#2b333a" stroke-width="4" stroke-linecap="round"/><circle cx="191" cy="444" r="4" fill="#2b333a"/>
+<path d="M338 150h14" stroke="#2b333a" stroke-width="5"/><rect x="350" y="122" width="64" height="54" rx="5" fill="#20282e"/><rect x="356" y="128" width="52" height="42" rx="2" fill="#0f1a14"/><path d="M361 138h40M361 149h40M361 160h40" stroke="#59e08d" stroke-width="4"/>
+<rect x="296" y="200" width="28" height="28" rx="4" fill="#ffc629"/><circle cx="310" cy="214" r="9" fill="#d7352a"/><circle cx="307" cy="211" r="3" fill="#ff8a80"/>
+</symbol>
+<symbol id="play" viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#ffc629"/><path d="M24 18l20 12-20 12z" fill="#1e2a32"/></symbol>
+</defs>
+</svg>
+<div id="app">
+<div class="bar top">
+<div class="nm"><i></i>Milling e-module<span>: BDX 18102</span></div>
+<span id="pgn">Cover</span>
+<button class="tb" id="bToc" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="lb">Contents</span></button>
+<button class="tb" id="bListen" type="button" aria-label="Read this page aloud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7"/></svg><span class="lb">Listen</span></button>
+<button class="tb" id="bFull" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+<div id="stage">
+<div id="book" class="double"><div class="slot" id="sL"></div><div class="slot" id="sR"></div></div>
+<div id="tabs"></div>
+<div id="toc"><div class="in"><div class="row" style="justify-content:space-between"><h3>Contents</h3><button class="btn ghost" id="bTocX" type="button" style="--uc:var(--u0)">Close</button></div><div id="tocl"></div></div></div>
+</div>
+<div class="bar bot">
+<button class="nav" id="bPrev" type="button">Back</button>
+<div class="prog" title="Pages visited"><i id="progI"></i></div>
+<button class="nav" id="bNext" type="button">Next</button>
+</div>
+</div>
+<div id="src">
+
+<section class="pg cover" data-u="0" data-t="Cover">
+<div class="clogo"><img src="img/uthm-logo.png" alt="Universiti Tun Hussein Onn Malaysia"></div>
+<div class="crs">Faculty of Mechanical and Manufacturing Engineering, UTHM</div>
+<h1>Conventional Milling Machine Operations</h1>
+<div class="stripe red"></div>
+<p style="font-size:17px;margin:0 0 6px;max-width:30em">An interactive e-module from workshop safety to face milling. Learn it here, then run the machine with confidence.</p>
+<div class="art"><svg viewBox="48 18 370 486" role="img" aria-label="Vertical milling machine"><use href="#millg"/></svg></div>
+<div class="by"><span>Praveena Celine Doraisingam<br><span style="font-weight:500">Interactive e-module, 2026</span></span><button class="open" type="button" data-go="next">Open the book</button></div>
+</section>
+
+<section class="pg" data-u="0" data-t="About this e-module">
+<div class="ph"><span class="ut">Start</span><h2>About this e-module</h2></div>
+<div class="pc">
+<p>This e-module was developed as a Bachelor's Degree Project (PSM) at the Faculty of Mechanical and Manufacturing Engineering, Universiti Tun Hussein Onn Malaysia, for students taking BDX 18102 Aircraft Manufacturing Practice II (2 credits).</p>
+<table class="tbl">
+<tr><th>Developer</th><td>Praveena Celine A/P Doraisingam (CD230249)</td></tr>
+<tr><th>Supervisor</th><td>Sir Noor Hakim bin Rafai</td></tr>
+<tr><th>Panel 1</th><td>Prof. Madya Ts. Dr. Omar Mohd Faizan bin Marwah @ Omar</td></tr>
+<tr><th>Panel 2</th><td>Dr. Zazuli bin Mohid</td></tr>
+</table>
+</div>
+</section>
+
+<section class="pg" data-u="0" data-t="How to use this e-module">
+<div class="ph"><span class="ut">Start</span><h2>How to use this e-module</h2></div>
+<div class="pc">
+<p class="lead">Study the six units in order. Each takes about 10 minutes; the whole module about 60. Your quiz results stay on this device, so you can stop and come back.</p>
+<table class="tbl">
+<tr><th>Watch</th><td>Short videos recorded in the UTHM workshop.</td></tr>
+<tr><th>Tap</th><td>Yellow numbered dots open a label or explanation.</td></tr>
+<tr><th>Try</th><td>Simulators, calculators and animations you control.</td></tr>
+<tr><th>Quick Check</th><td>3 questions at the end of each unit. Get 2 right to tick the unit.</td></tr>
+<tr><th>Safety</th><td>Red boxes. Read every one before you go to the machine.</td></tr>
+</table>
+<h3>Getting around</h3>
+<ul style="margin:0;padding-left:20px">
+<li><b>Next</b> and <b>Back</b> at the bottom, the arrow keys, or swipe on a phone.</li>
+<li><b>Contents</b> at the top jumps to any page; the coloured tabs jump to a unit.</li>
+<li><b>Listen</b> reads the page aloud.</li>
+<li>The yellow bar shows how much of the book you have opened.</li>
+</ul>
+<div class="safety"><b>Safety:</b> this module prepares you for the workshop. It does not replace your lecturer's briefing on the day.</div>
+</div>
+</section>
+
+<section class="pg" data-u="0" data-t="Learning outcomes">
+<div class="ph"><span class="ut">Start</span><h2>Learning outcomes</h2></div>
+<div class="pc">
+<p class="lead">By the end of this e-module, you will be able to:</p>
+<ol class="steps">
+<li>Apply the safety rules and PPE needed before and during milling.</li>
+<li>Identify the main parts and controls of a vertical milling machine.</li>
+<li>Select a suitable cutter, workholding and measuring tools for face milling.</li>
+<li>Calculate spindle speed and table feed for a given cutter and material.</li>
+<li>Set up the cutter, workpiece and digital readout (DRO) correctly.</li>
+<li>Perform face milling step by step and inspect the result.</li>
+</ol>
+<div class="tip"><b>Scope.</b> This module ends at face milling, the first operation on a new block. Slotting, drilling and end milling come later in the course.</div>
+</div>
+</section>
+
+<section class="pg" data-u="0" data-t="Learning map">
+<div class="ph"><span class="ut">Start</span><h2>Learning map</h2></div>
+<div class="pc">
+<p>Six stops from safety to your first face-milled block. Tap a unit to go there. A tick appears when you pass its Quick Check.</p>
+<div class="map" id="map"></div>
+<p class="small" id="mapTxt" style="margin-top:8px"></p>
+</div>
+</section>
+
+<section class="pg" data-u="0" data-t="Pre-test">
+<div class="ph"><span class="ut">Start</span><h2>Pre-test: what do you already know?</h2></div>
+<div class="pc">
+<p>Five quick questions. There is no pass mark. Your score is compared with the final assessment so you can see how much you learned.</p>
+<div class="quiz" data-q="pre"></div>
+</div>
+</section>
+
+<!-- UNIT 1 -->
+<section class="pg opener" data-u="1" data-t="Unit 1: Safety first">
+<svg class="gm" viewBox="40 10 390 500" aria-hidden="true"><use href="#mill"/></svg>
+<div class="big">1</div>
+<h2>Safety first</h2>
+<ul><li>Dress for the workshop: PPE</li><li>Spot the hazards around the machine</li><li>Run the checks before you switch on</li></ul>
+<div class="time">About 10 minutes</div>
+</section>
+
+<section class="pg" data-u="1" data-t="Dress for the workshop: PPE">
+<div class="ph"><span class="ut">Unit 1: Safety first</span><h2>Dress for the workshop: PPE</h2></div>
+<div class="pc" data-hs="ppe">
+<p>Tap each yellow dot to see what you must wear, and what you must take off, before you go near the milling machine.</p>
+<div class="g2" style="align-items:start">
+<div class="fig"><svg viewBox="0 0 300 430" role="img" aria-label="Operator wearing PPE">
+<ellipse cx="150" cy="418" rx="90" ry="7" fill="#0002"/>
+<rect x="104" y="252" width="40" height="128" rx="10" fill="#26496b"/><rect x="156" y="252" width="40" height="128" rx="10" fill="#26496b"/>
+<rect x="96" y="372" width="52" height="34" rx="10" fill="#1e2a32"/><rect x="152" y="372" width="52" height="34" rx="10" fill="#1e2a32"/><path d="M100 396h44M156 396h44" stroke="#ffc629" stroke-width="5"/>
+<rect x="62" y="118" width="32" height="128" rx="15" fill="#2f5f8a"/><rect x="206" y="118" width="32" height="128" rx="15" fill="#2f5f8a"/>
+<circle cx="78" cy="258" r="15" fill="#d9a074"/><circle cx="222" cy="258" r="15" fill="#d9a074"/>
+<rect x="92" y="108" width="116" height="160" rx="22" fill="#2f5f8a"/><path d="M150 112v150" stroke="#244c70" stroke-width="3"/><rect x="112" y="150" width="28" height="22" rx="3" fill="#244c70"/>
+<rect x="136" y="92" width="28" height="22" fill="#d9a074"/>
+<circle cx="150" cy="70" r="34" fill="#d9a074"/>
+<path d="M114 64c0-26 16-38 36-38s36 12 36 38z" fill="#1e2a32"/><rect x="108" y="58" width="84" height="8" rx="4" fill="#1e2a32"/>
+<rect x="122" y="66" width="56" height="15" rx="6" fill="#9fd6f2" stroke="#1e2a32" stroke-width="3"/><path d="M150 67v13" stroke="#1e2a32" stroke-width="3"/>
+<path d="M138 96q12 8 24 0" stroke="#7a4a2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg></div>
+<div><div class="hinfo"></div><div class="hnames"></div></div>
+</div>
+<div class="safety"><b>Never wear gloves while the spindle turns.</b> A glove can be caught by the cutter and pull your hand in with it.</div>
+<div class="vid" data-v="v1"></div>
+</div>
+</section>
+
+<section class="pg" data-u="1" data-t="Spot the hazards">
+<div class="ph"><span class="ut">Unit 1: Safety first</span><h2>Spot the hazards</h2></div>
+<div class="pc" id="hzw">
+<p>Someone left this machine in an unsafe state. Tap the <b>5 hazards</b> before you start. <span id="hzc" style="font-weight:700">0 of 5 found</span></p>
+<div class="g2" style="align-items:start">
+<div class="fig"><svg viewBox="20 0 410 512" role="img" aria-label="Milling machine with hazards">
+<use href="#millg"/>
+<g class="hz" data-i="0"><path d="M88 344l26-4m-26 4l-5-5m5 5l-3 6" stroke="#5c666d" stroke-width="5" stroke-linecap="round" fill="none"/><circle class="ring" cx="100" cy="342" r="20"/></g>
+<g class="hz" data-i="1"><path d="M228 286c10 2 14 10 12 22-2 10 4 16 0 24-10-2-14-12-12-22 2-10-6-16 0-24z" fill="#e8dcc0" stroke="#b9a983" stroke-width="2"/><circle class="ring" cx="236" cy="308" r="24"/></g>
+<g class="hz" data-i="2"><ellipse cx="72" cy="496" rx="42" ry="7" fill="#3b3226" opacity=".8"/><path d="M50 492l6-3m14 6l5-4m12 3l6-2" stroke="#c9d3d9" stroke-width="3"/><circle class="ring" cx="72" cy="494" r="30"/></g>
+<g class="hz" data-i="3"><rect x="290" y="198" width="44" height="38" fill="#b98a4e" stroke="#8c6533" stroke-width="2"/><path d="M290 210h44" stroke="#8c6533" stroke-width="2"/><circle class="ring" cx="312" cy="217" r="28"/></g>
+<g class="hz" data-i="4"><path d="M205 14v-10m-12 0h24" stroke="#5c666d" stroke-width="5" stroke-linecap="round"/><circle class="ring" cx="205" cy="16" r="18"/></g>
+</svg></div>
+<div>
+<ol class="hzl" style="padding-left:20px;margin:0">
+<li><span>Spanner left on the table</span></li>
+<li><span>Rag hanging near the cutter</span></li>
+<li><span>Oil and chips on the floor</span></li>
+<li><span>Box blocking the emergency stop</span></li>
+<li><span>Spanner left on the drawbar</span></li>
+</ol>
+<div class="okmsg" id="hzok">All 5 found. This is the walk-around you do every time.</div>
+<h3>How milling machines hurt people</h3>
+<p class="small"><b>Entanglement:</b> hair, sleeves, gloves or rags caught by the spindle.<br><b>Flying chips:</b> hot, sharp chips thrown at your eyes.<br><b>Cutter contact:</b> touching the cutter, even when it turns slowly.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="pg" data-u="1" data-t="Before you switch on">
+<div class="ph"><span class="ut">Unit 1: Safety first</span><h2>Before you switch on</h2></div>
+<div class="pc">
+<p>Tick every item before you press the start switch.</p>
+<div class="chk" data-done="chk1msg">
+<label><input type="checkbox"> Work area clean and floor dry</label>
+<label><input type="checkbox"> Workpiece clamped firmly in the vise</label>
+<label><input type="checkbox"> Cutter tight in the spindle</label>
+<label><input type="checkbox"> Spanners, keys and tools removed from the machine</label>
+<label><input type="checkbox"> Spindle speed set for the cutter and material</label>
+<label><input type="checkbox"> Emergency stop clear, and you know where it is</label>
+</div>
+<div class="okmsg" id="chk1msg">Ready to switch on.</div>
+<div class="safety"><b>If anything goes wrong,</b> press the emergency stop first, then call your instructor. If you are unsure about anything, stop and ask before you switch on.</div>
+<div class="vid" data-v="v2"></div>
+</div>
+</section>
+
+<section class="pg" data-u="1" data-t="Quick Check 1">
+<div class="ph"><span class="ut">Unit 1: Safety first</span><h2>Quick Check 1</h2></div>
+<div class="pc"><p>Get 2 of 3 right to tick Unit 1.</p><div class="quiz" data-q="qc1"></div></div>
+</section>
+
+<!-- UNIT 2 -->
+<section class="pg opener" data-u="2" data-t="Unit 2: Know your milling machine">
+<svg class="gm" viewBox="40 10 390 500" aria-hidden="true"><use href="#mill"/></svg>
+<div class="big">2</div>
+<h2>Know your milling machine</h2>
+<ul><li>What milling is, and how it differs from turning</li><li>The parts and controls of a vertical mill</li><li>Moving the table in X, Y and Z</li></ul>
+<div class="time">About 10 minutes</div>
+</section>
+
+<section class="pg" data-u="2" data-t="What is milling?">
+<div class="ph"><span class="ut">Unit 2: Know your milling machine</span><h2>What is milling?</h2></div>
+<div class="pc">
+<p class="lead">Milling removes metal with a <b>rotating cutter that has several teeth</b>, while the table feeds the workpiece into it.</p>
+<div class="g2">
+<div class="anim"><svg viewBox="0 0 220 150" role="img" aria-label="Lathe: workpiece spins">
+<rect x="14" y="40" width="36" height="70" rx="4" fill="#5b7a8c"/>
+<clipPath id="lc"><rect x="50" y="58" width="130" height="34" rx="3"/></clipPath>
+<g clip-path="url(#lc)"><rect x="50" y="58" width="130" height="34" fill="#c9d3d9"/><g class="slide"><path d="M40 58l-10 34M56 58l-10 34M72 58l-10 34M88 58l-10 34M104 58l-10 34M120 58l-10 34M136 58l-10 34M152 58l-10 34M168 58l-10 34M184 58l-10 34M200 58l-10 34" stroke="#9aa8b0" stroke-width="4"/></g></g>
+<path d="M140 120l12-26h12l-4 26z" fill="#e0a33a"/>
+<text x="110" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">Lathe</text>
+<text x="110" y="142" text-anchor="middle" font-size="13" fill="currentColor">Workpiece spins, tool is still</text>
+</svg></div>
+<div class="anim"><svg viewBox="0 0 220 150" role="img" aria-label="Milling: cutter spins, workpiece feeds">
+<g class="spin"><circle cx="110" cy="60" r="30" fill="#39444c"/><path d="M110 30v12M140 60h-12M110 90v-12M80 60h12M131 39l-8 8M131 81l-8-8M89 81l8-8M89 39l8 8" stroke="#e0a33a" stroke-width="6"/><circle cx="110" cy="60" r="7" fill="#c9d3d9"/></g>
+<rect x="40" y="96" width="140" height="22" rx="3" fill="#e0a33a"/>
+<path d="M60 128h-26m0 0l7-5m-7 5l7 5" stroke="currentColor" stroke-width="2.5" fill="none"/>
+<text x="110" y="20" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">Milling machine</text>
+<text x="110" y="142" text-anchor="middle" font-size="13" fill="currentColor">Cutter spins, work is fed</text>
+</svg></div>
+</div>
+<p style="margin-top:10px">That is why milling makes flat faces, steps, slots and pockets, while the lathe makes round shafts.</p>
+<div class="g3">
+<div class="cardc"><svg viewBox="0 0 100 50"><rect x="10" y="18" width="80" height="24" fill="#e0a33a"/><rect x="10" y="18" width="80" height="4" fill="#f6d79a"/></svg><b>Flat face</b><p>Face milling: this module</p></div>
+<div class="cardc"><svg viewBox="0 0 100 50"><path d="M10 42V12h44v14h36v16z" fill="#e0a33a"/></svg><b>Step</b><p>Side or end milling</p></div>
+<div class="cardc"><svg viewBox="0 0 100 50"><path d="M10 42V12h30v18h20V12h30v30z" fill="#e0a33a"/></svg><b>Slot</b><p>End milling, later</p></div>
+</div>
+</div>
+</section>
+
+<section class="pg" data-u="2" data-t="Parts of the milling machine">
+<div class="ph"><span class="ut">Unit 2: Know your milling machine</span><h2>Parts of the milling machine</h2></div>
+<div class="pc" data-hs="parts">
+<p>Tap a dot, or a name below, to learn what each part does.</p>
+<div class="fig realfig"><svg viewBox="0 0 500 570" role="img" aria-label="Parts of the Pinnacle milling machine in the workshop"><image href="img/hero.jpg" x="0" y="0" width="500" height="281" preserveAspectRatio="xMidYMid slice"/><image href="img/front_low.jpg" x="0" y="289" width="500" height="281" preserveAspectRatio="xMidYMid slice"/></svg></div>
+<p class="small mut" style="margin:4px 0 0">Top: head and controls. Bottom: table, saddle and knee. The Pinnacle milling machine in the FKMP workshop.</p>
+<div class="hinfo"></div>
+<div class="hnames"></div>
+<div class="vid" data-v="v3"></div>
+</div>
+</section>
+
+<section class="pg" data-u="2" data-t="Moving the table: X, Y, Z">
+<div class="ph"><span class="ut">Unit 2: Know your milling machine</span><h2>Moving the table: X, Y, Z</h2></div>
+<div class="pc" id="xyz">
+<p>Turn the handwheels with the buttons. The table moves, the cutter stays where it is, and the DRO shows the position. Choose a cutter to fit in the spindle.</p>
+<div class="seg cutsel" id="cutS" role="group" aria-label="Cutter in the spindle"><button type="button" class="on" data-c="face">Face mill</button><button type="button" data-c="end">End mill</button><button type="button" data-c="ball">Ball-nose</button><button type="button" data-c="drill">Drill</button><button type="button" data-c="fly">Fly cutter</button></div>
+<div class="anim msim"><svg viewBox="0 0 420 372" role="img" aria-label="Front view of the milling machine. The table moves in X and Z.">
+<defs><pattern id="tsl" width="20" height="14" patternUnits="userSpaceOnUse"><rect width="20" height="14" fill="#b9c4cb"/><rect y="5" width="20" height="3" fill="#8e9ba3"/></pattern></defs>
+<ellipse cx="225" cy="360" rx="170" ry="7" fill="#00000022"/>
+<!-- column, overarm, head -->
+<rect x="232" y="64" width="84" height="262" fill="#529569"/><rect x="232" y="64" width="9" height="262" fill="#77b58c"/><rect x="302" y="64" width="14" height="262" fill="#427e57"/>
+<rect x="128" y="50" width="200" height="26" rx="5" fill="#61a577"/><rect x="130" y="50" width="196" height="5" rx="2" fill="#82be96"/>
+<rect x="150" y="8" width="62" height="44" rx="9" fill="#447f59"/><path d="M160 20h42M160 30h42M160 40h42" stroke="#336947" stroke-width="4" stroke-linecap="round"/><rect x="174" y="0" width="14" height="10" rx="2" fill="#2b333a"/>
+<rect x="138" y="76" width="86" height="80" rx="9" fill="#72b087"/><rect x="208" y="78" width="14" height="76" rx="5" fill="#62a078"/>
+<circle cx="160" cy="100" r="8" fill="#2b333a"/><path d="M160 100v-6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+<rect x="178" y="94" width="16" height="11" rx="2" fill="#1b2a20"/><circle cx="186" cy="99.5" r="3" fill="#62e392"/>
+<path d="M214 112l30-14" stroke="#2b333a" stroke-width="4" stroke-linecap="round"/><circle cx="244" cy="98" r="5" fill="#2b333a"/>
+<circle cx="150" cy="134" r="9" fill="none" stroke="#2b333a" stroke-width="3"/><path d="M150 125v18M141 134h18" stroke="#2b333a" stroke-width="2"/>
+<rect x="170" y="156" width="22" height="22" fill="#c9d3d9"/><rect x="170" y="156" width="6" height="22" fill="#e3e9ec"/>
+<rect x="165" y="178" width="32" height="10" rx="2" fill="#8b969d"/>
+<!-- DRO and control panel -->
+<path d="M316 112h22" stroke="#2b333a" stroke-width="5"/><rect x="336" y="88" width="66" height="50" rx="5" fill="#20282e"/><rect x="341" y="93" width="56" height="40" rx="2" fill="#0f1a14"/><path d="M347 103h44M347 113h44M347 123h44" stroke="#62e392" stroke-width="3"/>
+<rect x="318" y="150" width="34" height="46" rx="4" fill="#c9c2a9"/><circle cx="335" cy="164" r="6" fill="#c43a2f"/><circle cx="335" cy="183" r="7.5" fill="#d7352a" stroke="#7a1c16" stroke-width="2"/>
+<!-- cutter (swapped by the picker) -->
+<g id="cutG"></g>
+<!-- moving knee, saddle and table -->
+<g id="knG" class="mv">
+ <rect x="158" y="292" width="134" height="64" fill="#47845c"/><rect x="158" y="292" width="134" height="5" fill="#62a078"/>
+ <circle cx="188" cy="316" r="9" fill="none" stroke="#2b333a" stroke-width="3.5"/><path d="M188 316l14 9" stroke="#2b333a" stroke-width="3.5" stroke-linecap="round"/><circle cx="202" cy="325" r="3.5" fill="#2b333a"/>
+ <rect x="150" y="276" width="150" height="16" fill="#529569"/><rect x="150" y="276" width="150" height="4" fill="#77b58c"/>
+ <circle cx="252" cy="300" r="10" fill="none" stroke="#2b333a" stroke-width="3"/><path d="M242 300h20M252 290v20" stroke="#2b333a" stroke-width="2"/>
+ <g id="tbG" class="mv">
+  <rect x="40" y="262" width="340" height="14" rx="2" fill="url(#tsl)"/>
+  <circle cx="28" cy="269" r="11" fill="none" stroke="#2b333a" stroke-width="3.5"/><path d="M17 269h22M28 258v22" stroke="#2b333a" stroke-width="2.2"/><path d="M39 269h4" stroke="#2b333a" stroke-width="4"/>
+  <circle cx="392" cy="269" r="11" fill="none" stroke="#2b333a" stroke-width="3.5"/><path d="M381 269h22M392 258v22" stroke="#2b333a" stroke-width="2.2"/><path d="M377 269h4" stroke="#2b333a" stroke-width="4"/>
+  <rect x="140" y="252" width="82" height="10" rx="2" fill="#2f383f"/><rect x="146" y="226" width="12" height="27" fill="#2f383f"/><rect x="204" y="226" width="12" height="27" fill="#2f383f"/>
+  <path d="M222 245h22M244 236v18" stroke="#2f383f" stroke-width="4.5" stroke-linecap="round"/>
+  <rect x="159" y="240" width="44" height="5" fill="#b8c2c8"/><rect x="160" y="222" width="42" height="18" fill="#e0a33a"/><rect x="160" y="222" width="42" height="3" fill="#f3c871"/>
+ </g>
+</g>
+<rect x="112" y="324" width="226" height="28" rx="3" fill="#2b333a"/><rect x="112" y="324" width="226" height="4" fill="#46525b"/>
+<!-- labels -->
+
+<!-- top-view inset for Y -->
+<g transform="translate(8 8)"><rect width="112" height="78" rx="6" fill="#ffffffd9" stroke="#c5ced4"/><text x="8" y="14" font-size="10" font-weight="700" fill="#3b4752">Top view (Y)</text>
+ <g id="tvG" class="mv"><rect x="10" y="32" width="92" height="22" rx="2" fill="#b9c4cb"/><rect x="45" y="36" width="22" height="14" fill="#e0a33a"/></g>
+ <circle cx="56" cy="43" r="6" fill="none" stroke="#c43a2f" stroke-width="2" stroke-dasharray="3 2"/><circle cx="56" cy="43" r="1.6" fill="#c43a2f"/>
+ <text x="56" y="72" font-size="9" text-anchor="middle" fill="#3b4752">you stand here</text></g>
+</svg></div>
+<p class="small" id="cutD" style="margin:6px 0 8px"></p>
+<div class="g2" style="align-items:start">
+<div class="dro" aria-live="polite"><div><span>X</span><b id="dX">0.000</b></div><div><span>Y</span><b id="dY">0.000</b></div><div><span>Z</span><b id="dZ">-20.000</b></div></div>
+<div>
+<div class="row" style="margin:0 0 8px"><span class="small" style="font-weight:600">Each click:</span><div class="seg" id="stp"><button type="button" data-s="0.1">0.1 mm</button><button type="button" data-s="1" class="on">1 mm</button><button type="button" data-s="10">10 mm</button></div></div>
+<div class="ctl">
+<b>X</b><button type="button" data-ax="x" data-d="-1">Left</button><button type="button" data-ax="x" data-d="1">Right</button>
+<b>Y</b><button type="button" data-ax="y" data-d="-1">Away</button><button type="button" data-ax="y" data-d="1">Towards</button>
+<b>Z</b><button type="button" data-ax="z" data-d="-1">Down</button><button type="button" data-ax="z" data-d="1">Up</button>
+</div>
+</div>
+</div>
+<p class="warn" id="xyzW" aria-live="polite"></p>
+<div class="tip"><b>Backlash</b> is the small gap in the lead screw. When you change direction, the first part of the turn moves nothing. Always make your final move in the same direction so the reading is true.</div>
+</div>
+</section>
+
+<section class="pg" data-u="2" data-t="Quick Check 2">
+<div class="ph"><span class="ut">Unit 2: Know your milling machine</span><h2>Quick Check 2</h2></div>
+<div class="pc"><p>Get 2 of 3 right to tick Unit 2.</p><div class="quiz" data-q="qc2"></div></div>
+</section>
+
+<!-- UNIT 3 -->
+<section class="pg opener" data-u="3" data-t="Unit 3: Tools and workholding">
+<svg class="gm" viewBox="40 10 390 500" aria-hidden="true"><use href="#mill"/></svg>
+<div class="big">3</div>
+<h2>Tools and workholding</h2>
+<ul><li>Milling cutters, and the one you will use</li><li>The vise and its accessories</li><li>Measuring with a vernier caliper</li></ul>
+<div class="time">About 10 minutes</div>
+</section>
+
+<section class="pg" data-u="3" data-t="Milling cutters">
+<div class="ph"><span class="ut">Unit 3: Tools and workholding</span><h2>Milling cutters</h2></div>
+<div class="pc">
+<p>Three cutters you will see in the workshop. In this module you use the <b>face mill</b>.</p>
+<div class="g3">
+<div class="cardc" style="border:2px solid var(--uc)"><img class="cimg" src="img/cut_face.jpg" alt="Face mill with carbide inserts cutting a block" style="object-position:40% 50%"><b>Face mill</b><p>Large diameter, several teeth or inserts. Cuts with its face to make wide flat surfaces.</p></div>
+<div class="cardc"><img class="cimg fit" src="img/cut_end.jpg" alt="Solid carbide end mill with helical flutes"><b>End mill</b><p>Smaller, flutes on the side and end. For slots, steps, pockets and edges.</p></div>
+<div class="cardc"><img class="cimg fit" src="img/cut_fly.jpg" alt="Fly cutter with a single insert"><b>Fly cutter</b><p>One single cutting tool on a bar. Fine finish on flat faces, but slow.</p></div>
+</div>
+<h3>What the cutter is made of</h3>
+<table class="tbl">
+<tr><th>Material</th><th>Good for</th><th>Cutting speed</th></tr>
+<tr><td>HSS (high-speed steel)</td><td>Training, manual machines, tough and cheap</td><td>Lower</td></tr>
+<tr><td>Carbide inserts</td><td>Production, harder materials, better finish</td><td>About 3 times higher</td></tr>
+</table>
+<div class="safety"><b>Cutter edges are sharp</b> even when the machine is off. Hold a cutter with a rag, never by the teeth.</div>
+</div>
+</section>
+
+<section class="pg" data-u="3" data-t="Workholding and accessories">
+<div class="ph"><span class="ut">Unit 3: Tools and workholding</span><h2>Workholding and accessories</h2></div>
+<div class="pc">
+<div class="accg"><div class="cardc acc"><img src="img/acc_vise.jpg" alt="Machine vise" class="cover"><b>Machine vise</b><p>Clamps the workpiece firmly on the table.</p></div><div class="cardc acc"><img src="img/acc_parallels.jpg" alt="Parallels" class="contain"><b>Parallels</b><p>Hardened steel bars that lift the workpiece level and above the jaws.</p></div><div class="cardc acc"><img src="img/acc_hammer.jpg" alt="Soft-face hammer" class="contain"><b>Soft-face hammer</b><p>Taps the workpiece down onto the parallels without marking it.</p></div><div class="cardc acc"><img src="img/acc_collet.jpg" alt="Collet" class="contain"><b>Collet</b><p>Grips the shank of an end mill inside the spindle.</p></div><div class="cardc acc"><img src="img/acc_allen.jpg" alt="Allen key" class="contain"><b>Allen key</b><p>Tightens the cap screws on cutters and holders.</p></div><div class="cardc acc"><img src="img/acc_brush.jpg" alt="Chip brush" class="cover"><b>Chip brush</b><p>Clears chips safely, after the spindle has stopped.</p></div><div class="cardc acc"><img src="img/acc_crank.jpg" alt="Crank handle" class="cover"><b>Crank handle</b><p>Fits the square end of the vise screw to tighten or open the vise.</p></div><div class="cardc acc"><img src="img/acc_ring.jpg" alt="Ring spanner" class="contain"><b>Ring spanner</b><p>Grips all sides of a nut so it will not slip. For tight nuts, such as the drawbar.</p></div><div class="cardc acc"><img src="img/acc_open.jpg" alt="Open-ended spanner" class="contain"><b>Open-ended spanner</b><p>Fits quickly on nuts and bolts from the side, where a ring spanner cannot reach.</p></div><div class="cardc acc"><img src="img/acc_cspanner.jpg" alt="Collet chuck spanner" class="contain"><b>Collet chuck spanner</b><p>Hook spanner that tightens and loosens the nut of an ER collet chuck.</p></div></div>
+<h3>Try it: match the tool to the job</h3>
+<div class="match" id="match"></div>
+<div class="row" style="margin-top:6px"><button class="btn" type="button" id="mChk">Check my answers</button><span id="mRes" class="small" style="font-weight:700"></span></div>
+</div>
+</section>
+
+<section class="pg" data-u="3" data-t="Measuring tools">
+<div class="ph"><span class="ut">Unit 3: Tools and workholding</span><h2>Measuring tools</h2></div>
+<div class="pc">
+<table class="tbl">
+<tr><th>Tool</th><th class="num">Reads to</th><th>Use it for</th></tr>
+<tr><td>Vernier caliper</td><td class="num">0.02 mm</td><td>Length, width and thickness during and after machining</td></tr>
+<tr><td>Micrometer</td><td class="num">0.01 mm</td><td>Final thickness when the tolerance is tight</td></tr>
+</table>
+<h3>How to read a vernier caliper</h3>
+<ol class="steps">
+<li>Read the main scale (mm) just left of the vernier zero.</li>
+<li>Find the vernier line that lines up exactly with a main-scale line.</li>
+<li>Multiply that line's number by 0.02 mm and add it.</li>
+</ol>
+<div class="vern noswipe" id="vern"><svg id="vSvg"></svg></div>
+<p class="small mut" style="margin:4px 0 6px">Scroll the scale sideways on a phone. Vernier numbers 1 to 10 mean 0.1 to 1.0 mm.</p>
+<div class="row"><label class="fld" for="vIn" style="flex:1">Your reading (mm)<input id="vIn" inputmode="decimal" placeholder="e.g. 23.46"></label><button class="btn" type="button" id="vChk" style="align-self:end">Check</button><button class="btn ghost" type="button" id="vNew" style="align-self:end">New</button></div>
+<p class="warn" id="vRes" aria-live="polite"></p>
+</div>
+</section>
+
+<section class="pg" data-u="3" data-t="Quick Check 3">
+<div class="ph"><span class="ut">Unit 3: Tools and workholding</span><h2>Quick Check 3</h2></div>
+<div class="pc"><p>Get 2 of 3 right to tick Unit 3.</p><div class="quiz" data-q="qc3"></div></div>
+</section>
+
+<!-- UNIT 4 -->
+<section class="pg opener" data-u="4" data-t="Unit 4: Machining parameters">
+<svg class="gm" viewBox="40 10 390 500" aria-hidden="true"><use href="#mill"/></svg>
+<div class="big">4</div>
+<h2>Machining parameters</h2>
+<ul><li>Cutting speed, feed and depth of cut</li><li>What goes wrong when they are wrong</li><li>Calculating spindle speed</li><li>Up milling and down milling</li></ul>
+<div class="time">About 10 minutes</div>
+</section>
+
+<section class="pg" data-u="4" data-t="Speed, feed and depth of cut">
+<div class="ph"><span class="ut">Unit 4: Machining parameters</span><h2>Speed, feed and depth of cut</h2></div>
+<div class="pc">
+<p>Three numbers decide every cut.</p>
+<div class="g3">
+<div class="cardc"><svg viewBox="0 0 100 60"><g class="spin"><circle cx="50" cy="30" r="20" fill="#39444c"/><path d="M50 10v8M70 30h-8M50 50v-8M30 30h8" stroke="#e0a33a" stroke-width="5"/></g></svg><b>Cutting speed, Vc</b><p>How fast the cutter edge moves over the metal, in m/min. Set by the material and cutter; you turn it into rpm.</p></div>
+<div class="cardc"><svg viewBox="0 0 100 60"><rect x="14" y="30" width="72" height="18" fill="#e0a33a"/><path d="M78 20H26m0 0l8-6m-8 6l8 6" stroke="currentColor" stroke-width="3" fill="none"/></svg><b>Feed, vf</b><p>How fast the table moves the work into the cutter, in mm/min. On a manual machine: steady turns of the handwheel.</p></div>
+<div class="cardc"><svg viewBox="0 0 100 60"><rect x="14" y="26" width="72" height="24" fill="#e0a33a"/><rect x="14" y="20" width="44" height="6" fill="#f3c871"/><path d="M66 18v10" stroke="#c43a2f" stroke-width="3"/><text x="22" y="14" font-size="13" fill="currentColor">depth</text></svg><b>Depth of cut</b><p>How much metal comes off in one pass, in mm. Roughing about 1 to 2 mm; finishing 0.2 to 0.5 mm. Follow your lecturer.</p></div>
+</div>
+<h3>What happens when they are wrong</h3>
+<table class="tbl">
+<tr><th>Mistake</th><th>What you see and hear</th></tr>
+<tr><td>Speed too high</td><td>Squealing, blue chips, cutter edges burn and go blunt</td></tr>
+<tr><td>Speed too low</td><td>Cutter rubs, torn surface, slow work</td></tr>
+<tr><td>Feed too fast</td><td>Rough surface, chipped or broken teeth, work can shift in the vise</td></tr>
+<tr><td>Cut too deep</td><td>Machine labours, chatter marks, workpiece pulled out of the vise</td></tr>
+</table>
+<div class="tip"><b>Listen to the cut.</b> A good cut sounds like a steady hum. A squeal or hammering means stop the feed, then stop the spindle and check.</div>
+</div>
+</section>
+
+<section class="pg" data-u="4" data-t="Calculating spindle speed">
+<div class="ph"><span class="ut">Unit 4: Machining parameters</span><h2>Calculating spindle speed</h2></div>
+<div class="pc">
+<div class="box" style="font:700 18px var(--hd);text-align:center">N = (1000 × Vc) ÷ (π × D)</div>
+<p class="small" style="margin:6px 0 8px">N in rpm, Vc cutting speed in m/min, D cutter diameter in mm. Table feed: vf = fz × z × N (mm/min).</p>
+<div class="g2" style="align-items:start">
+<div style="display:grid;gap:8px">
+<label class="fld" for="cD"><span>Cutter diameter D: <span id="cDv">50</span> mm</span><input type="range" id="cD" min="10" max="100" step="5" value="50"></label>
+<label class="fld" for="cM">Workpiece material<select id="cM"></select></label>
+<div class="fld">Cutter material<div class="seg" id="cT"><button type="button" class="on" data-t="1">HSS</button><button type="button" data-t="3">Carbide</button></div></div>
+<label class="fld" for="cZ">Number of teeth z<select id="cZ"><option>4</option><option selected>6</option><option>8</option><option>10</option></select></label>
+</div>
+<div class="res" aria-live="polite">
+<div class="small">Spindle speed</div>
+<div class="n" id="cN">159 <small>rpm</small></div>
+<div class="gauge"><i id="cG"></i></div>
+<div class="small" style="margin-bottom:8px">0 to 2 500 rpm</div>
+<div class="small">Table feed</div>
+<div style="font:800 26px var(--hd);color:var(--y)" id="cF">76 <small style="font-size:15px;color:#fff">mm/min</small></div>
+</div>
+</div>
+<p class="sum" id="cS" style="margin-top:8px"></p>
+<div class="tip">Set the speed to the nearest setting <b>at or just below</b> your answer. Vc and fz are typical starting values; always check the chart in your workshop.</div>
+</div>
+</section>
+
+<section class="pg" data-u="4" data-t="Up milling and down milling">
+<div class="ph"><span class="ut">Unit 4: Machining parameters</span><h2>Up milling and down milling</h2></div>
+<div class="pc">
+<div class="row" style="margin-bottom:8px"><div class="seg" id="udS"><button type="button" class="on" data-m="up">Up milling</button><button type="button" data-m="down">Down milling</button></div></div>
+<div class="anim"><svg viewBox="0 0 340 190" class="ud-svg" id="udSvg" role="img" aria-label="Cutter and feed direction">
+<g class="spin"><circle cx="170" cy="70" r="46" fill="#39444c"/><g fill="#e0a33a"><path d="M170 24l8 10h-16z"/><path d="M216 70l-10 8v-16z"/><path d="M170 116l-8-10h16z"/><path d="M124 70l10-8v16z"/><path d="M203 37l-3 12-9-9z"/><path d="M203 103l-12 -3 9-9z"/><path d="M137 103l3-12 9 9z"/><path d="M137 37l12 3-9 9z"/></g><circle cx="170" cy="70" r="10" fill="#c9d3d9"/></g>
+<path d="M232 40a70 70 0 0 1 0 60" stroke="currentColor" stroke-width="2.5" fill="none"/><path d="M232 100l-7-3m7 3l1-8" stroke="currentColor" stroke-width="2.5" fill="none"/>
+<text x="246" y="76" font-size="13" fill="currentColor">cutter turns</text>
+<g class="up"><rect x="40" y="108" width="128" height="30" fill="#e0a33a"/><rect x="168" y="116" width="132" height="22" fill="#d29630"/><g clip-path="url(#udc)"><g class="slide r"><path d="M20 140v20M44 140v20M68 140v20M92 140v20M116 140v20M140 140v20M164 140v20M188 140v20M212 140v20M236 140v20M260 140v20M284 140v20M308 140v20" stroke="#94a1a9" stroke-width="3"/></g></g><path d="M120 178h80m0 0l-9-6m9 6l-9 6" stroke="#c43a2f" stroke-width="3" fill="none"/><text x="40" y="182" font-size="13" font-weight="700" fill="#c43a2f">feed</text></g>
+<g class="dn"><rect x="172" y="108" width="128" height="30" fill="#e0a33a"/><rect x="40" y="116" width="132" height="22" fill="#d29630"/><g clip-path="url(#udc)"><g class="slide"><path d="M20 140v20M44 140v20M68 140v20M92 140v20M116 140v20M140 140v20M164 140v20M188 140v20M212 140v20M236 140v20M260 140v20M284 140v20M308 140v20" stroke="#94a1a9" stroke-width="3"/></g></g><path d="M220 178h-80m0 0l9-6m-9 6l9 6" stroke="#c43a2f" stroke-width="3" fill="none"/><text x="262" y="182" font-size="13" font-weight="700" fill="#c43a2f">feed</text></g>
+<clipPath id="udc"><rect x="40" y="140" width="260" height="20"/></clipPath>
+<rect x="40" y="140" width="260" height="20" fill="#b9c4cb" opacity=".55"/>
+</svg></div>
+<table class="tbl" style="margin-top:8px">
+<tr><th></th><th>Up (conventional)</th><th>Down (climb)</th></tr>
+<tr><td>Teeth move</td><td>Against the feed</td><td>With the feed</td></tr>
+<tr><td>Chip</td><td>Starts thin, gets thicker</td><td>Starts thick, gets thinner</td></tr>
+<tr><td>Finish</td><td>Fair</td><td>Better</td></tr>
+<tr><td>Manual machine</td><td><b>Use this.</b> Backlash cannot pull the table in.</td><td>Risky: the cutter can pull the table forward and break the tool</td></tr>
+</table>
+<div class="safety"><b>On a manual milling machine, use up milling</b> unless your lecturer tells you otherwise.</div>
+</div>
+</section>
+
+<section class="pg" data-u="4" data-t="Quick Check 4">
+<div class="ph"><span class="ut">Unit 4: Machining parameters</span><h2>Quick Check 4</h2></div>
+<div class="pc"><p>Get 2 of 3 right to tick Unit 4.</p><div class="quiz" data-q="qc4"></div></div>
+</section>
+
+<!-- UNIT 5 -->
+<section class="pg opener" data-u="5" data-t="Unit 5: Setting up the machine">
+<svg class="gm" viewBox="40 10 390 500" aria-hidden="true"><use href="#mill"/></svg>
+<div class="big">5</div>
+<h2>Setting up the machine</h2>
+<ul><li>Installing the face mill</li><li>Clamping the workpiece on parallels</li><li>Touching off and setting zero on the DRO</li></ul>
+<div class="time">About 10 minutes</div>
+</section>
+
+<section class="pg" data-u="5" data-t="Installing the cutter">
+<div class="ph"><span class="ut">Unit 5: Setting up the machine</span><h2>Installing the cutter</h2></div>
+<div class="pc">
+<ol class="steps">
+<li>Switch off and isolate the machine. Engage the spindle brake.<em>Never change a cutter with the power on.</em></li>
+<li>Wipe the spindle taper and the cutter holder shank with a clean rag.</li>
+<li>Push the holder up into the spindle, lining up the drive keys.</li>
+<li>Tighten the drawbar until the holder is pulled in firmly.</li>
+<li>Remove the spanner from the drawbar.</li>
+<li>With the power still off, turn the spindle by hand. Check the cutter runs true and clears the vise.</li>
+</ol>
+<div class="safety"><b>Hold the cutter with a rag:</b> its edges are sharp. A spanner left on the drawbar is thrown out when the spindle starts.</div>
+<div class="vid" data-v="v4"></div>
+</div>
+</section>
+
+<section class="pg" data-u="5" data-t="Clamping the workpiece">
+<div class="ph"><span class="ut">Unit 5: Setting up the machine</span><h2>Clamping the workpiece</h2></div>
+<div class="pc">
+<div class="g2">
+<div class="cardc"><svg viewBox="0 0 160 90"><rect x="0" y="0" width="160" height="90" fill="var(--tint)"/><rect x="20" y="66" width="120" height="16" fill="#2f383f"/><rect x="20" y="24" width="16" height="44" fill="#2f383f"/><rect x="124" y="24" width="16" height="44" fill="#2f383f"/><rect x="42" y="56" width="76" height="6" fill="#b8c2c8"/><rect x="40" y="28" width="80" height="22" fill="#e0a33a" transform="rotate(-6 80 40)"/><path d="M110 50l8 8" stroke="#c43a2f" stroke-width="3"/><circle cx="114" cy="54" r="9" fill="none" stroke="#c43a2f" stroke-width="2.5"/></svg><b style="color:var(--bad)">Wrong</b><p>Lifted off the parallels, gap underneath</p></div>
+<div class="cardc"><svg viewBox="0 0 160 90"><rect x="0" y="0" width="160" height="90" fill="var(--tint)"/><rect x="20" y="66" width="120" height="16" fill="#2f383f"/><rect x="20" y="30" width="16" height="38" fill="#2f383f"/><rect x="124" y="30" width="16" height="38" fill="#2f383f"/><rect x="42" y="56" width="76" height="6" fill="#b8c2c8"/><rect x="36" y="24" width="88" height="32" fill="#e0a33a"/><rect x="36" y="24" width="88" height="4" fill="#f3c871"/></svg><b style="color:var(--ok)">Right</b><p>Seated flat, top surface above the jaws</p></div>
+</div>
+<ol class="steps">
+<li>Clean the vise jaws and base. No chips underneath.</li>
+<li>Choose parallels so the surface to be cut sits above the jaws.</li>
+<li>Place the workpiece on the parallels, against the fixed jaw.</li>
+<li>Tighten the vise handle firmly by hand. Never hammer the handle.</li>
+<li>Tap the workpiece down with a soft-face hammer until the parallels cannot slide.</li>
+</ol>
+<div class="tip"><b>Is the vise square?</b> Your lecturer aligns it with a dial indicator: sweep the fixed jaw along X and tap the vise until the needle moves less than 0.02 mm.</div>
+<div class="safety"><b>Swing the vise handle clear</b> so it is not in the path of the table or cutter.</div>
+<div class="vid" data-v="v5"></div>
+</div>
+</section>
+
+<section class="pg" data-u="5" data-t="Touch off and set zero">
+<div class="ph"><span class="ut">Unit 5: Setting up the machine</span><h2>Touch off and set zero</h2></div>
+<div class="pc">
+<p>The paper method finds the top of the workpiece so the DRO can count your depth of cut.</p>
+<ol class="steps">
+<li>Lay a thin strip of paper on top of the workpiece, held by its far end.</li>
+<li>Start the spindle at the set speed, with the cutter beside the workpiece, then move it over the work.</li>
+<li>Raise the knee slowly with the Z crank.</li>
+<li>Stop the moment the cutter just grabs the paper.<em>Fingers well clear of the cutter.</em></li>
+<li>Press Z zero on the DRO. The cutter is now one paper thickness (about 0.1 mm) above the surface.</li>
+</ol>
+<h3>Try it: read the DRO</h3>
+<div class="g2" style="align-items:start">
+<div class="dro"><div><span>X</span><b>12.500</b></div><div><span>Y</span><b>-8.000</b></div><div><span>Z</span><b>0.000</b></div></div>
+<div><p class="small" style="margin-bottom:6px">The drawing says the cutter must start at <b>X = 40.000</b>. How far, and which way, do you move the table?</p>
+<div class="row"><label class="fld" for="dDist" style="flex:1">Distance (mm)<input id="dDist" inputmode="decimal"></label><label class="fld" for="dDir">Direction<select id="dDir"><option value="">Choose</option><option value="+">X+</option><option value="-">X−</option></select></label></div>
+<button class="btn" type="button" id="dChk" style="margin-top:6px">Check</button></div>
+</div>
+<p class="warn" id="dRes" aria-live="polite"></p>
+<div class="vid" data-v="v6"></div>
+</div>
+</section>
+
+<section class="pg" data-u="5" data-t="Quick Check 5">
+<div class="ph"><span class="ut">Unit 5: Setting up the machine</span><h2>Quick Check 5</h2></div>
+<div class="pc"><p>Get 2 of 3 right to tick Unit 5.</p><div class="quiz" data-q="qc5"></div></div>
+</section>
+
+<!-- UNIT 6 -->
+<section class="pg opener" data-u="6" data-t="Unit 6: Face milling">
+<svg class="gm" viewBox="40 10 390 500" aria-hidden="true"><use href="#mill"/></svg>
+<div class="big">6</div>
+<h2>Face milling</h2>
+<ul><li>What face milling does</li><li>The procedure, step by step</li><li>Put the steps in order</li><li>Check your work and fix defects</li></ul>
+<div class="time">About 15 minutes</div>
+</section>
+
+<section class="pg" data-u="6" data-t="What is face milling?">
+<div class="ph"><span class="ut">Unit 6: Face milling</span><h2>What is face milling?</h2></div>
+<div class="pc">
+<p class="lead">Face milling machines a <b>flat, smooth surface</b> on top of the workpiece and brings it to the right thickness.</p>
+<div class="anim"><svg viewBox="0 0 460 230" id="fmSvg" role="img" aria-label="Face milling animation">
+<rect x="205" y="10" width="50" height="60" fill="#8b969d"/><rect x="205" y="10" width="10" height="60" fill="#aeb8be"/>
+<rect x="160" y="70" width="140" height="34" rx="3" fill="#39444c"/>
+<clipPath id="fmc"><rect x="160" y="104" width="140" height="8"/></clipPath>
+<g clip-path="url(#fmc)"><g id="fmTeeth"><path d="M150 104h12v8h-12zM180 104h12v8h-12zM210 104h12v8h-12zM240 104h12v8h-12zM270 104h12v8h-12zM300 104h12v8h-12zM330 104h12v8h-12z" fill="#e0a33a"/></g></g>
+<path d="M230 4v10" stroke="#c43a2f" stroke-width="2" stroke-dasharray="4 3"/>
+<g id="fmW"><rect x="0" y="148" width="250" height="38" fill="#2f383f"/><rect x="10" y="112" width="230" height="40" fill="#e0a33a"/><rect x="10" y="112" width="230" height="3" fill="#f6d79a"/></g>
+<rect id="fmU" x="0" y="106" width="0" height="6" fill="#b87d22"/>
+<g id="fmCh"></g>
+<rect x="0" y="186" width="460" height="14" fill="#b9c4cb"/>
+<path d="M120 214H60m0 0l9-6m-9 6l9 6" stroke="#c43a2f" stroke-width="3" fill="none"/><text x="128" y="219" font-size="13" font-weight="700" fill="#c43a2f">table feed</text>
+<text x="312" y="88" font-size="13" fill="currentColor">face mill</text>
+<text x="250" y="219" font-size="13" font-weight="700" fill="currentColor" id="fmTxt">Rough top: 0.5 mm to remove</text>
+</svg></div>
+<div class="row" style="margin:8px 0"><button class="btn" type="button" id="fmP">Play</button><button class="btn ghost" type="button" id="fmR">Reset</button></div>
+<ul style="margin:0;padding-left:20px">
+<li>The cutter axis is <b>perpendicular (90°)</b> to the surface. The teeth on its face do the cutting.</li>
+<li>It is usually the first operation on a rough block: it gives a flat reference face.</li>
+<li>A face wider than the cutter needs several passes, each overlapping the last by about a third of the cutter.</li>
+</ul>
+</div>
+</section>
+
+<section class="pg" data-u="6" data-t="Face milling step by step">
+<div class="ph"><span class="ut">Unit 6: Face milling</span><h2>Face milling step by step</h2></div>
+<div class="pc">
+<p>Watch the video once, then follow the steps.</p>
+<div class="vid" data-v="v7"></div>
+<ol class="steps" id="fmSteps"></ol>
+</div>
+</section>
+
+<section class="pg" data-u="6" data-t="Exercise: put the steps in order">
+<div class="ph"><span class="ut">Unit 6: Face milling</span><h2>Exercise: put the steps in order</h2></div>
+<div class="pc order">
+<p>The 11 face milling steps are mixed up. Use the arrows to put them in order, then check.</p>
+<ol id="ordL"></ol>
+<div class="row"><button class="btn" type="button" id="oChk">Check order</button><button class="btn ghost" type="button" id="oMix">Shuffle</button></div>
+<p class="warn" id="oRes" aria-live="polite"></p>
+</div>
+</section>
+
+<section class="pg" data-u="6" data-t="Check your work">
+<div class="ph"><span class="ut">Unit 6: Face milling</span><h2>Check your work</h2></div>
+<div class="pc">
+<p>Measure the thickness at <b>all four corners</b> with the vernier caliper. They should agree within the drawing tolerance. Then look at the surface.</p>
+<div class="g3" id="defects"></div>
+<div class="safety"><b>Deburr sharp edges with a file</b> before you handle the part, and only after the spindle has stopped.</div>
+</div>
+</section>
+
+<section class="pg" data-u="6" data-t="Quick Check 6">
+<div class="ph"><span class="ut">Unit 6: Face milling</span><h2>Quick Check 6</h2></div>
+<div class="pc"><p>Get 2 of 3 right to tick Unit 6.</p><div class="quiz" data-q="qc6"></div></div>
+</section>
+
+<!-- FINISH -->
+<section class="pg" data-u="7" data-t="Final assessment">
+<div class="ph"><span class="ut">Finish</span><h2>Final assessment</h2></div>
+<div class="pc"><p>15 questions from all six units. Get 12 right (80%) to earn your <b>Ready for the workshop</b> badge. You can retry.</p><div class="quiz" data-q="final" data-mode="step"></div></div>
+</section>
+
+<section class="pg" data-u="7" data-t="Pre-lab checklist">
+<div class="ph"><span class="ut">Finish</span><h2>Pre-lab checklist</h2></div>
+<div class="pc">
+<h3 style="margin-top:4px">The module in six lines</h3>
+<ol class="steps">
+<li>PPE on, no gloves or loose items, and know the emergency stop.</li>
+<li>Know the X, Y and Z handles, quill, drawbar, speed knob and DRO.</li>
+<li>Face mill for flat faces; workpiece on parallels in a clean vise.</li>
+<li>N = (1000 × Vc) ÷ (π × D); use up milling on a manual machine.</li>
+<li>Cutter in with power off; tap the work down; touch off and zero Z.</li>
+<li>Steady passes, measure four corners, deburr, clean up.</li>
+</ol>
+<h3>Bring this to the workshop</h3>
+<div class="chk" data-done="chk2msg">
+<label><input type="checkbox"> I have my safety glasses, safety shoes and overall</label>
+<label><input type="checkbox"> No rings or watch, sleeves tight, hair tied back</label>
+<label><input type="checkbox"> I know my cutter diameter and have calculated the rpm</label>
+<label><input type="checkbox"> I know the face milling steps in order</label>
+<label><input type="checkbox"> I passed the final assessment</label>
+</div>
+<div class="okmsg" id="chk2msg">You are ready. See you in the workshop.</div>
+</div>
+</section>
+
+<section class="pg" data-u="7" data-t="Certificate">
+<div class="ph"><span class="ut">Finish</span><h2>Your certificate</h2></div>
+<div class="pc">
+<div class="row" style="margin-bottom:8px"><label class="fld" for="cName" style="flex:2">Name<input id="cName" autocomplete="name"></label><label class="fld" for="cMat" style="flex:1">Matric no.<input id="cMat"></label></div>
+<div class="cert" id="cert"></div>
+<div class="row" style="margin-top:10px;gap:10px"><button class="btn" type="button" id="certPdf" data-k="pdf" style="background:#1f2d6b;border-color:#1f2d6b">Download PDF</button><button class="btn" type="button" id="certPng" data-k="png" style="background:#1f2d6b;border-color:#1f2d6b">Download PNG</button><span class="small mut">Save it and show it to your lecturer.</span></div>
+</div>
+</section>
+
+<section class="pg" data-u="7" data-t="References">
+<div class="ph"><span class="ut">Finish</span><h2>References</h2></div>
+<div class="pc">
+<ul class="refs">
+<li>Jou, M. (2005). Development of an e-learning system for teaching machining technology. <i>Proc. International Conference on Active Media Technology</i>, 347–352.</li>
+<li>Kurt, S. (2024). Mayer's principles of multimedia learning. <i>Educational Technology</i>.</li>
+<li>Muhammad Hisyamuddin &amp; Rohanai, R. (2023). The development of an interactive video aided learning module for milling machine subject.</li>
+<li>Ratnawati, D., Kusuma, W. M., Setuju, S., Nurtanto, M., &amp; Widodo, W. (2020). Development of job sheet lathe machining practice based on animation video as interactive learning media. <i>Journal of Physics: Conference Series</i>, 1573(1), 012005.</li>
+<li>Santoso, H., Nuryanto, A., Rahdiyanta, D., Wijanarko, B., &amp; Paryanto, P. (2025). Development of interactive learning multimedia based on problem-based learning. <i>International Journal of Social Science and Human Research</i>.</li>
+<li>UC Riverside Mechanical Engineering Department Machine Shop. (2011). <i>Basic milling machine parts</i>.</li>
+</ul>
+</div>
+</section>
+
+<section class="pg cover back" data-u="7" data-t="Back cover">
+<div class="clogo"><img src="img/uthm-logo.png" alt="Universiti Tun Hussein Onn Malaysia"></div>
+<div class="art"><svg viewBox="40 10 390 500" role="img" aria-label="Vertical milling machine"><use href="#millg"/></svg></div>
+<div class="by"><span>Developed by Praveena Celine Doraisingam (CD230249)<br><span style="font-weight:500">Supervisor: Sir Noor Hakim bin Rafai<br>Faculty of Mechanical and Manufacturing Engineering, Universiti Tun Hussein Onn Malaysia</span></span></div>
+</section>
+
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+/* ===== Settings: fill these in when the links and videos are ready ===== */
+const CONFIG={
+  moduleUrl:'https://claude.ai/artifact/VYYyyqTe7VZB6RPhG5RF9V',   // public link of this e-module, for the QR code on the back cover
+  videos:{        // file: the .mp4 placed beside this page, in the v folder
+    v1:{t:'Safety PPE',len:'1 min 52 s',file:'v/v2-ppe.mp4',poster:'img/vc_v2-ppe.jpg',url:'',shots:[]},
+    v2:{t:'Emergency stop',len:'1 min 29 s',file:'v/v3-estop.mp4',poster:'img/vc_v3-estop.jpg',url:'',shots:[]},
+    v3:{t:'Milling machine parts',len:'2 min 16 s',file:'v/v1-parts.mp4',poster:'img/vc_v1-parts.jpg',url:'',shots:[]},
+    v4:{t:'Installing the face mill on the spindle',len:'38 s',file:'v/v4-install.mp4',poster:'img/vc_v4-install.jpg',url:'',shots:[]},
+    v5:{t:'Clamping the workpiece on parallels',len:'2 min 20 s',file:'v/v5-clamp.mp4',poster:'img/vc_v5-clamp.jpg',url:'',shots:[]},
+    v6:{t:'DRO zeroing off (Z-axis)',len:'1 min 16 s',file:'v/v6-dro.mp4',poster:'img/vc_v6-dro.jpg',url:'',shots:[]},
+    v7:{t:'Face milling operation',len:'6 min 10 s',file:'v/v7-facemill.mp4',poster:'img/vc_v7-facemill.jpg',url:'',shots:[]}
+  }
+};
+/* ======================================================================= */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st={v:[],u:{},pre:null,fin:null,name:'',mat:''};
+try{const s=JSON.parse(localStorage.getItem('millEbook')||'null');if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('millEbook',JSON.stringify(st))}catch(e){}};
+const UNAME=['Start','Unit 1: Safety first','Unit 2: Know your milling machine','Unit 3: Tools and workholding','Unit 4: Machining parameters','Unit 5: Setting up the machine','Unit 6: Face milling','Finish'];
+const USHORT=['','Safety first','Know your milling machine','Tools and workholding','Machining parameters','Setting up the machine','Face milling'];
+const UDESC=['','PPE, hazards and the start-up checks','Parts, controls and moving the table','Cutters, vise, accessories, measuring','Speed, feed, depth and the rpm formula','Installing the cutter, clamping, setting zero','The procedure and checking your work'];
+const pages=$$('#src>.pg'),N=pages.length;
+pages.forEach((p,i)=>{p.id='p'+i;if(!p.classList.contains('cover')){const f=document.createElement('div');f.className='pf';f.innerHTML=`<span>${UNAME[+p.dataset.u]}</span><b>${i}</b>`;p.append(f)}p.addEventListener('scroll',()=>hint(p),{passive:true})});
+const opener=u=>pages.findIndex(p=>p.classList.contains('opener')&&p.dataset.u==u);
+const pageOf=t=>pages.findIndex(p=>p.dataset.t===t);
+
+/* ===== book engine ===== */
+const stage=$('#stage'),book=$('#book'),sL=$('#sL'),sR=$('#sR'),tabs=$('#tabs');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let mode='double',pos=0,busy=false;
+const blank=()=>{const d=document.createElement('div');d.className='pg blank';return d};
+const kOf=i=>Math.floor((i+1)/2);
+function put(slot,el){slot.replaceChildren();if(el)slot.append(el);slot.classList.toggle('empty',!el)}
+function vis(){if(mode==='single')return [pages[pos]];const k=kOf(pos);return [pages[2*k-1],pages[2*k]].filter(Boolean)}
+function render(){if(mode==='single'){put(sL,null);put(sR,pages[pos])}else{const k=kOf(pos);put(sL,pages[2*k-1]||null);put(sR,pages[2*k]||null)}after()}
+function sizeUp(){if(busy)return;const W=stage.clientWidth,H=stage.clientHeight,pad=W<600?0:14;const h=H-pad*2;const w=Math.min((W-pad*2-70)/2,h*0.84);
+ if(W>=900&&w>=380){mode='double';book.style.width=Math.floor(w)*2+'px'}else{mode='single';book.style.width=Math.min(W-pad*2,760)+'px'}
+ book.style.height=Math.floor(h)+'px';book.className=mode;render();placeTabs()}
+function hint(p){p.classList.toggle('more',p.scrollHeight-p.scrollTop-p.clientHeight>24)}
+function after(){const v=vis();v.forEach(p=>{if(!st.v.includes(+p.id.slice(1)))st.v.push(+p.id.slice(1));requestAnimationFrame(()=>hint(p))});save();
+ const ids=v.map(p=>+p.id.slice(1));$('#pgn').textContent=ids[0]===0?'Cover':(ids.length>1?ids[0]+'–'+ids[1]:ids[0])+' / '+(N-1);
+ $('#progI').style.width=Math.round(st.v.length/N*100)+'%';
+ $('#bPrev').disabled=pos===0;$('#bNext').disabled=mode==='single'?pos>=N-1:2*kOf(pos)+1>=N;
+ const u=+v[v.length-1].dataset.u;$$('button',tabs).forEach(b=>b.classList.toggle('on',+b.dataset.u===u));
+ try{history.replaceState(null,'','#page-'+ids[0])}catch(e){}
+ stopTalk();if(v.some(p=>p.id==='p'+pageOf('Certificate')))cert();}
+function leaf(c){const l=document.createElement('div');l.className='leaf '+c;l.innerHTML='<div class="face fr"></div><div class="face bk"></div>';book.append(l);return l}
+function anim(l,a,b,done){if(RM){l.remove();done();return}busy=true;l.style.transform=`rotateY(${a}deg)`;l.getBoundingClientRect();l.style.transition='transform .75s cubic-bezier(.45,.05,.3,1)';l.style.transform=`rotateY(${b}deg)`;let f=false;const end=()=>{if(f)return;f=true;l.remove();busy=false;done()};l.addEventListener('transitionend',end,{once:true});setTimeout(end,1000)}
+function next(){if(busy)return;if(mode==='single'){if(pos>=N-1)return;const l=leaf('s');l.children[0].append(pages[pos]);l.children[1].append(blank());put(sR,pages[pos+1]);anim(l,0,-180,()=>{pos++;render()});return}
+ const k=kOf(pos);if(2*k+1>=N)return;const l=leaf('r');l.children[0].append(pages[2*k]);l.children[1].append(pages[2*k+1]);put(sR,pages[2*k+2]||null);anim(l,0,-180,()=>{pos=2*k+1;render()})}
+function prev(){if(busy)return;if(mode==='single'){if(pos<=0)return;const l=leaf('s');l.children[0].append(pages[pos-1]);l.children[1].append(blank());anim(l,-180,0,()=>{pos--;render()});return}
+ const k=kOf(pos);if(k===0)return;const l=leaf('l');l.children[0].append(pages[2*k-1]);l.children[1].append(pages[2*k-2]);put(sL,pages[2*k-3]||null);anim(l,0,180,()=>{pos=k-1===0?0:2*k-3;render()})}
+function go(i){if(busy||i<0||i>=N)return;if(mode==='double'){const d=kOf(i)-kOf(pos);if(d===1)return next();if(d===-1)return prev();if(d===0)return}else{if(i===pos+1)return next();if(i===pos-1)return prev()}pos=i;render()}
+function placeTabs(){tabs.innerHTML=[1,2,3,4,5,6].map(u=>`<button type="button" data-u="${u}" style="background:var(--u${u})" aria-label="${UNAME[u]}">${u}</button>`).join('');
+ const s=stage.getBoundingClientRect(),b=book.getBoundingClientRect();tabs.classList.toggle('hide',mode!=='double'||s.right-b.right<46);tabs.style.left=(b.right-s.left)+'px';tabs.style.top=(b.top-s.top+50)+'px';after()}
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(opener(b.dataset.u))});
+$('#bNext').onclick=next;$('#bPrev').onclick=prev;
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();next()}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev()}if(e.key==='Escape')$('#toc').classList.remove('open')});
+let tx=0,ty=0;stage.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+stage.addEventListener('touchend',e=>{if(e.target.closest('.noswipe,input,select,textarea,#toc'))return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6)(dx<0?next:prev)()},{passive:true});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const v=g.dataset.go;v==='next'?next():go(+v)});
+new ResizeObserver(()=>sizeUp()).observe(stage);
+/* contents */
+function toc(){let h='',cu=-1;pages.forEach((p,i)=>{const u=+p.dataset.u;if(u!==cu){cu=u;h+=`<h3 style="margin-top:12px">${UNAME[u]}</h3>`}h+=`<button class="it${vis().includes(p)?' cur':''}" type="button" data-i="${i}"><span class="u" style="background:var(--u${u})"></span><b>${i}</b>${esc(p.dataset.t)}${u>=1&&u<=6&&p.classList.contains('opener')&&st.u[u]?' (done)':''}</button>`});$('#tocl').innerHTML=h}
+$('#bToc').onclick=()=>{toc();$('#toc').classList.add('open')};$('#bTocX').onclick=()=>$('#toc').classList.remove('open');
+$('#toc').addEventListener('click',e=>{if(e.target.id==='toc')$('#toc').classList.remove('open');const b=e.target.closest('.it');if(b){$('#toc').classList.remove('open');go(+b.dataset.i)}});
+/* listen + fullscreen */
+function stopTalk(){try{speechSynthesis.cancel()}catch(e){}$('#bListen').classList.remove('on')}
+$('#bListen').onclick=()=>{try{const ss=window.speechSynthesis;if(!ss)return;if(ss.speaking){stopTalk();return}const t=vis().map(p=>p.innerText.replace(/\s+/g,' ')).join('. ');const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.95;u.onend=()=>$('#bListen').classList.remove('on');ss.speak(u);$('#bListen').classList.add('on')}catch(e){}};
+$('#bFull').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+
+/* ===== learning map ===== */
+function updMap(){$('#map').innerHTML=[1,2,3,4,5,6].map(u=>`<button class="mc${st.u[u]?' done':''}" type="button" data-go="${opener(u)}" style="background:var(--u${u})"><small>Unit ${u}</small><b>${USHORT[u]}</b><span>${UDESC[u]}</span><i class="tk"></i></button>`).join('');
+ const n=Object.values(st.u).filter(Boolean).length;$('#mapTxt').innerHTML=`<b>${n} of 6 units complete.</b> Then: the final assessment (15 questions, pass at 80%), your pre-lab checklist and certificate.`}
+
+/* ===== quizzes ===== */
+const Q=(q,o,a,e)=>({q,o,a,e});
+const QZ={
+pre:[Q('Which of these must you NOT wear while the spindle is turning?',['Safety glasses','Gloves','Safety shoes','Fitted overall'],1,'A glove can be caught by the cutter and pull your hand in.'),
+Q('Which handle moves the table left and right?',['Z-axis crank','Y-axis handle','X-axis handle','Quill handle'],2,'X is left and right, Y is towards and away from you, Z is up and down.'),
+Q('A 50 mm HSS cutter on mild steel (Vc = 25 m/min) needs a spindle speed of about...',['16 rpm','160 rpm','1 600 rpm','16 000 rpm'],1,'N = 1000 × 25 ÷ (π × 50) = 159 rpm.'),
+Q('Before you insert or remove a cutter, you must...',['Slow the spindle down','Switch off and isolate the power','Raise the knee','Zero the DRO'],1,'Power off and isolated, brake on. Never change a cutter on a live machine.'),
+Q('In face milling, the cutter axis is ... to the surface being machined.',['Parallel','Perpendicular','At 45°','Tangent'],1,'The axis is at 90° to the surface; the teeth on the face do the cutting.')],
+qc1:[Q('Which item must NOT be worn while the spindle is turning?',['Safety glasses','Gloves','Safety shoes','Apron'],1,'Gloves can be pulled in by a rotating cutter.'),
+Q('What should you use to remove chips from the workpiece?',['Your bare hand','Compressed air towards your face','A chip brush, after the spindle has stopped','A rag, while the cutter turns'],2,'Chips are sharp and hot. Stop the spindle first, then use a brush.'),
+Q('Before switching on, spanners and keys must be...',['Left on the table, ready to use','Removed from the machine and table','Placed on the vise','Kept in the drawbar'],1,'A spanner left on the drawbar or table can be thrown when the spindle starts.')],
+qc2:[Q('Which handle moves the table left and right?',['X-axis handle','Y-axis handle','Z-axis crank','Quill handle'],0,'The X-axis handles are at each end of the table.'),
+Q('What is the power drawbar used for?',['Changing spindle speed','Inserting or removing the cutter','Locking the knee','Moving the quill'],1,'The drawbar pulls the cutter holder up into the spindle and holds it.'),
+Q('Why should you approach the final position from the same direction every time?',['It is faster','To remove backlash so the reading is true','To save the handwheel','It keeps the DRO on'],1,'Changing direction leaves a small gap in the lead screw: backlash.')],
+qc3:[Q('Which cutter is best for machining a large flat top surface?',['Drill','End mill','Face mill','Slitting saw'],2,'The face mill is large and cuts with its face.'),
+Q('Why are parallels placed under the workpiece in the vise?',['To make it heavier','To lift it level and above the jaws','To measure it','To cool it'],1,'The surface to cut must sit above the jaws so the cutter cannot hit the vise.'),
+Q('Which tool gives the more accurate reading?',['Steel rule','Vernier caliper (0.02 mm)','Micrometer (0.01 mm)','Tape measure'],2,'A micrometer reads to 0.01 mm.')],
+qc4:[Q('Calculate N for a 50 mm cutter on mild steel with Vc = 25 m/min.',['About 50 rpm','About 160 rpm','About 500 rpm','About 1 250 rpm'],1,'25 000 ÷ 157.1 = 159 rpm.'),
+Q('If the cutter diameter gets bigger, the spindle speed should...',['Increase','Stay the same','Decrease','Double'],2,'D is under the line in the formula: a bigger cutter needs a lower rpm.'),
+Q('Which milling direction is safer on a manual machine with backlash?',['Down (climb) milling','Up (conventional) milling','Either, it makes no difference','Neither'],1,'In up milling the cutter pushes against the feed, so backlash cannot pull the table in.')],
+qc5:[Q('What must you do before inserting or removing the cutter?',['Run the spindle slowly','Switch off and isolate the power','Raise the table fully','Remove the vise'],1,'Power off, isolated, brake on.'),
+Q('After tightening the vise, why do you tap the workpiece with a soft hammer?',['To check it is metal','To seat it firmly on the parallels','To remove burrs','To loosen the vise'],1,'Tapping seats the work flat; the parallels should then be tight.'),
+Q('With the paper method, when do you zero Z?',['When the paper tears in half','When the cutter just grips the paper','When the knee is fully raised','Before the spindle starts'],1,'Stop the moment the paper is grabbed, then press Z zero.')],
+qc6:[Q('Put in order: (A) feed the table (B) touch off (C) start the spindle (D) raise the knee by the depth of cut',['A, B, C, D','C, B, D, A','B, C, A, D','C, D, B, A'],1,'Start the spindle, touch off, raise by the depth of cut, then feed.'),
+Q('What causes chatter marks on the surface?',['Loose clamping, speed too high or long overhang','Using coolant','A sharp cutter','Measuring with a vernier'],0,'Chatter is vibration: make the setup rigid and lower the speed.'),
+Q('The thickness differs at the four corners. The most likely cause is...',['The cutter is too sharp','The work was not seated flat on the parallels, or dirt was under it','The spindle speed was too low','The DRO was off'],1,'Clean the vise and tap the workpiece down before cutting.')],
+final:[Q('The safe way to remove chips is...',['By hand while the cutter turns','With a chip brush after the spindle stops','By blowing on them','With a glove'],1,'Stop first, then brush.'),
+Q('Something goes wrong while cutting. What do you do first?',['Grab the workpiece','Press the emergency stop','Call a friend','Reverse the spindle'],1,'Emergency stop first, then call the instructor.'),
+Q('Long hair must be...',['Left loose','Tied back and kept inside a cap','Covered with a glove','Kept behind the ears'],1,'Hair can wrap around the spindle in a second.'),
+Q('The quill lock is used to...',['Change the cutter','Lock the quill at a set height','Lock the vise','Stop the spindle'],1,'A locked quill cannot creep during the cut.'),
+Q('Turning the Z-axis crank moves the...',['Table left and right','Table towards you','Knee and table up and down','Quill only'],2,'The Z crank raises and lowers the knee.'),
+Q('Which cutter will you use to machine the top face of a block?',['Face mill','Drill','Tap','Reamer'],0,'Face mill for wide flat faces.'),
+Q('A vernier caliper reads to...',['1 mm','0.5 mm','0.02 mm','0.0001 mm'],2,'The usual workshop vernier reads to 0.02 mm.'),
+Q('A 50 mm HSS cutter on aluminium (Vc = 75 m/min) needs about...',['48 rpm','160 rpm','480 rpm','4 800 rpm'],2,'75 000 ÷ 157.1 = 477 rpm.'),
+Q('A smaller cutter diameter needs a ... spindle speed.',['Higher','Lower','Same','Zero'],0,'Smaller D, higher N.'),
+Q('On a manual machine with backlash, you should use...',['Up (conventional) milling','Down (climb) milling','Either one','Rapid feed'],0,'Up milling keeps the table from being pulled into the cutter.'),
+Q('Why is the workpiece tapped down after clamping?',['To mark it','To seat it on the parallels','To cool it','To test the hammer'],1,'It removes any gap under the work.'),
+Q('The DRO shows X = 12.500. You need X = 40.000. You move the table...',['12.5 mm in X−','27.5 mm in X+','40 mm in X+','52.5 mm in X−'],1,'40.000 − 12.500 = 27.500, in the positive direction.'),
+Q('After touching off and zeroing Z, the next step is to...',['Feed straight into the workpiece','Move the cutter clear, then raise the knee by the depth of cut','Switch off the DRO','Remove the vise handle'],1,'Clear first, then set the depth and lock the knee.'),
+Q('Chatter marks are most likely caused by...',['Loose clamping or speed too high','A clean vise','Correct parallels','Using a brush'],0,'Vibration from a weak setup or too much speed.'),
+Q('Thickness measured at the four corners is different. The cause is most likely...',['Dirt under the workpiece, or not seated on the parallels','A sharp cutter','Low room temperature','Wrong safety shoes'],0,'An uneven seat gives an uneven thickness.')]};
+const passOf=id=>id==='final'?12:2;
+function quiz(el){const id=el.dataset.q,qs=QZ[id],step=el.dataset.mode==='step';let A=qs.map(()=>null),cur=0;
+ const qh=(q,n)=>`<div class="qq" data-n="${n}"><p class="qt">${n+1}. ${esc(q.q)}</p><div class="op">${q.o.map((o,m)=>`<button type="button" data-m="${m}">${esc(o)}</button>`).join('')}</div><p class="ex" hidden></p></div>`;
+ const score=()=>A.filter((a,n)=>a===qs[n].a).length;
+ function result(){const s=score(),n=qs.length;let msg='';
+  if(id==='pre'){st.pre=s;msg='This is your starting point. Compare it with the final assessment.'}
+  else if(id==='final'){st.fin=Math.max(st.fin||0,s);const p=Math.round(s/n*100);msg=(s>=12?'<div class="badge">Ready for the workshop</div><br>You passed. ':'You need 12 to pass. Look back at the units you missed, then retry. ')+(st.pre!=null?`Pre-test: ${Math.round(st.pre/5*100)}%. Final: ${p}%.`:'')}
+  else{const u=+id.slice(2);if(s>=2){st.u[u]=true;msg=`Unit ${u} is ticked on your learning map.`}else msg='Get 2 right to tick the unit. Read the explanations and try again.'}
+  save();updMap();
+  return `<div class="qres"><b>${s} / ${n}</b> correct<br>${msg}<div class="row"><button class="btn" type="button" data-retry>Try again</button>${id==='final'?`<button class="btn" type="button" data-go="${pageOf('Certificate')}">Get your certificate</button>`:''}</div></div>`}
+ function draw(){if(!step){el.innerHTML=qs.map(qh).join('')+'<div class="res-slot"></div>';return}
+  if(cur>=qs.length){el.innerHTML=result();return}
+  el.innerHTML=`<p class="small" style="margin:0"><b>Question ${cur+1} of ${qs.length}</b></p><div class="qbar"><i style="width:${cur/qs.length*100}%"></i></div>`+qh(qs[cur],cur)+'<div class="nx"></div>'}
+ el.addEventListener('click',e=>{if(e.target.closest('[data-retry]')){A=qs.map(()=>null);cur=0;draw();return}
+  const b=e.target.closest('button[data-m]');if(!b)return;const box=b.closest('.qq'),n=+box.dataset.n,m=+b.dataset.m;if(A[n]!==null)return;A[n]=m;const q=qs[n];
+  $$('button',box).forEach((x,j)=>{x.disabled=true;if(j===q.a)x.classList.add('ok');else if(j===m)x.classList.add('no')});
+  const ex=$('.ex',box);ex.hidden=false;ex.innerHTML=(m===q.a?'<b class="y">Correct.</b> ':'<b class="n">Not quite.</b> ')+esc(q.e);
+  if(step){$('.nx',el).innerHTML=`<button class="btn" type="button" data-nx>${cur<qs.length-1?'Next question':'See my result'}</button>`}
+  else if(A.every(a=>a!==null)){$('.res-slot',el).innerHTML=result()}
+  [...pages].forEach(p=>{if(p.contains(el))requestAnimationFrame(()=>hint(p))})});
+ el.addEventListener('click',e=>{if(e.target.closest('[data-nx]')){cur++;draw()}});
+ draw()}
+$$('.quiz').forEach(quiz);
+
+/* ===== hotspots ===== */
+const HS={
+ppe:[{x:150,y:73,t:'Safety glasses',d:'Wear them at all times in the workshop. Chips fly off the cutter at high speed.'},
+{x:150,y:40,t:'Hair tied back, cap on',d:'Long hair tied back and kept inside a cap. Hair can wrap around the spindle in a second.'},
+{x:150,y:190,t:'Fitted overall',d:'A fitted overall or apron. No loose clothing, ties or scarves.'},
+{x:222,y:232,t:'No jewellery or watch',d:'Remove rings, bracelets and watches. Sleeves buttoned or rolled up tight.'},
+{x:78,y:258,t:'No gloves near the cutter',d:'Bare hands while the spindle turns. A glove can be pulled in, dragging your hand with it.'},
+{x:122,y:392,t:'Safety shoes',d:'Steel-toe safety shoes protect your feet from dropped workpieces, vises and sharp chips.'}],
+parts:[{x:245,y:17,t:'Motor',d:'Drives the spindle through the belt housing on top of the head.'},{x:245,y:59,t:'Milling head',d:'Carries the spindle. The chart on the front shows the spindle speed settings.'},{x:200,y:93,t:'Spindle motor switch',d:'Choose High or Low speed, or Off to stop the spindle.'},{x:140,y:98,t:'Work lamp',d:'Lights up the cutting area so you can see clearly.'},{x:235,y:110,t:'Quill',d:'The sleeve that carries the spindle. It moves up and down inside the head.'},{x:282,y:124,t:'Quill feed handle',d:'Moves the quill and cutter up and down by hand.'},{x:220,y:146,t:'Fine feed handwheel',d:'Moves the quill up and down slowly and accurately.'},{x:355,y:149,t:'Digital readout (DRO)',d:'Shows the table position in X, Y and Z.'},{x:365,y:180,t:'Control panel and emergency stop',d:'Power switch, red power lamp and the emergency stop. Know where it is before you switch on.'},{x:245,y:208,t:'Column',d:'The main upright body. It supports the head and guides the knee.'},{x:260,y:373,t:'Machine vise',d:'Fixed jaw, moving jaw and handle clamp the workpiece firmly on the table.'},{x:185,y:444,t:'Table and T-slots',d:'Holds the vise or workpiece. The T-slots are used for clamping.'},{x:350,y:438,t:'Bellows (way cover)',d:'Protects the slideways from chips.'},{x:330,y:500,t:'Z-axis handwheel',d:'Raises or lowers the knee and table (Z+ and Z−). Lock the knee after setting the depth of cut.'},{x:110,y:539,t:'X-axis handwheel',d:'Moves the table left and right (X+ and X−).'},{x:386,y:471,t:'Y-axis handwheel',d:'Moves the table towards you or away from you (Y+ and Y−).'}]};
+$$('[data-hs]').forEach(w=>{const L=HS[w.dataset.hs],svg=$('svg',w),info=$('.hinfo',w),nm=$('.hnames',w);
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=L.map((h,i)=>`<g class="hs" data-i="${i}" tabindex="0" role="button" aria-label="${h.t}"><circle cx="${h.x}" cy="${h.y}" r="12"/><text x="${h.x}" y="${h.y+4.5}">${i+1}</text></g>`).join('');svg.append(g);
+ nm.innerHTML=L.map((h,i)=>`<button type="button" data-i="${i}"><b>${i+1}</b> ${h.t}</button>`).join('');
+ const show=i=>{info.innerHTML=`<b>${i+1}. ${L[i].t}</b>${L[i].d}`;$$('[data-i]',w).forEach(x=>x.classList.toggle('on',+x.dataset.i===i))};
+ w.addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(t)show(+t.dataset.i)});
+ w.addEventListener('keydown',e=>{const t=e.target.closest('.hs');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(+t.dataset.i)}});show(0)});
+
+/* ===== hazards ===== */
+{const w=$('#hzw'),li=$$('.hzl li',w);let f=new Set();
+ w.addEventListener('click',e=>{const h=e.target.closest('.hz');if(!h)return;const i=+h.dataset.i;f.add(i);h.classList.add('found');li[i].classList.add('found');$('#hzc').textContent=f.size+' of 5 found';$('#hzok').classList.toggle('show',f.size===5)})}
+
+/* ===== checklists ===== */
+$$('.chk').forEach(c=>c.addEventListener('change',()=>{$('#'+c.dataset.done).classList.toggle('show',$$('input',c).every(i=>i.checked))}));
+
+/* ===== cutter picker for the simulator ===== */
+{const C={
+face:['<rect x="174" y="188" width="14" height="10" fill="#8b969d"/><rect x="146" y="198" width="70" height="17" rx="3" fill="#39444c"/><rect x="146" y="198" width="70" height="4" fill="#5a6670"/><path d="M152 215v7M166 215v7M180 215v7M194 215v7M208 215v7" stroke="#e0a33a" stroke-width="7"/>','<b>Face mill:</b> a large cutter with inserts on its face, for wide flat surfaces. The cutter used in this module.'],
+end:['<rect x="171" y="188" width="20" height="12" rx="2" fill="#8b969d"/><rect x="175" y="200" width="12" height="22" fill="#c9d3d9"/><path d="M175 203l12 5M175 210l12 5M175 217l12 5" stroke="#7b878e" stroke-width="2.2"/>','<b>End mill:</b> flutes on the side and the end, for slots, steps, pockets and edges.'],
+ball:['<rect x="171" y="188" width="20" height="12" rx="2" fill="#8b969d"/><path d="M175 200h12v16a6 6 0 0 1-12 0z" fill="#c9d3d9"/><path d="M175 203l12 5M175 210l12 5" stroke="#7b878e" stroke-width="2.2"/>','<b>Ball-nose end mill:</b> a rounded end, for curved surfaces, fillets and 3D shapes.'],
+drill:['<rect x="168" y="188" width="26" height="10" rx="2" fill="#39444c"/><rect x="172" y="198" width="18" height="5" fill="#5a6670"/><rect x="177" y="203" width="8" height="13" fill="#c9d3d9"/><path d="M177 206l8 3M177 211l8 3" stroke="#7b878e" stroke-width="1.8"/><path d="M177 216h8l-4 6z" fill="#c9d3d9"/>','<b>Twist drill:</b> held in a drill chuck, for drilling holes. Feed it down with the quill.'],
+fly:['<rect x="172" y="188" width="18" height="16" rx="2" fill="#2b333a"/><rect x="146" y="204" width="70" height="8" rx="2" fill="#2b333a"/><path d="M209 212v10" stroke="#e0a33a" stroke-width="6"/>','<b>Fly cutter:</b> one tool bit on a holder. A fine finish on flat faces, but slow.']};
+ const set=c=>{$('#cutG').innerHTML=C[c][0];$('#cutD').innerHTML=C[c][1];$$('#cutS button').forEach(b=>b.classList.toggle('on',b.dataset.c===c))};
+ $('#cutS').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)set(b.dataset.c)});set('face')}
+/* ===== XYZ simulator ===== */
+{const P={x:0,y:0,z:-20},last={x:0,y:0,z:0},lim={x:[-200,200],y:[-60,60],z:[-60,0]};let s=1;const W=$('#xyzW');
+ const f=v=>(v<0?'-':'')+Math.abs(v).toFixed(3);
+ const draw=()=>{$('#dX').textContent=f(P.x);$('#dY').textContent=f(P.y);$('#dZ').textContent=f(P.z);$('#tbG').style.transform=`translate(${P.x*0.7}px,0)`;$('#knG').style.transform=`translate(0,${-P.z*0.8}px)`;$('#tvG').style.transform=`translate(${P.x*0.08}px,${P.y*0.14}px)`};
+ $('#stp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s=+b.dataset.s;$$('#stp button').forEach(x=>x.classList.toggle('on',x===b))});
+ $('#xyz').addEventListener('click',e=>{const b=e.target.closest('[data-ax]');if(!b)return;const a=b.dataset.ax,d=+b.dataset.d;let msg='',ok=false;
+  if(last[a]&&last[a]!==d)msg=`You changed direction on ${a.toUpperCase()}. The first part of the turn only takes up backlash: go past your mark and come back in the same direction.`;
+  last[a]=d;let v=Math.round((P[a]+d*s)*1000)/1000;
+  if(v>lim[a][1]||v<lim[a][0]){v=Math.max(lim[a][0],Math.min(lim[a][1],v));msg=a==='z'?'Stop! The cutter is touching the workpiece. Raise the knee only with the spindle running, and only by the depth of cut.':`End of travel on ${a.toUpperCase()}. Stop cranking: forcing the handle can damage the lead screw.`}
+  else if(!msg){msg=a==='z'?`Gap between cutter and workpiece: ${Math.abs(v).toFixed(1)} mm.`:`Table moved ${d>0?'+':'−'}${s} mm in ${a.toUpperCase()}.`;ok=true}
+  P[a]=v;W.textContent=msg;W.classList.toggle('ok',ok);draw()});draw()}
+
+/* ===== matching ===== */
+{const tools=['Machine vise','Parallels','Soft-face hammer','Collet','Allen key','Chip brush'],jobs=['Clamps the workpiece on the table','Lifts the work level, above the jaws','Seats the work without marking it','Grips an end mill shank in the spindle','Tightens cap screws on holders','Clears chips after the spindle stops'],ord=[3,5,0,4,1,2];
+ $('#match').innerHTML=tools.map((t,i)=>`<div class="mr"><b>${t}</b><select id="m${i}" aria-label="Job for ${t}"><option value="">Choose a job</option>${ord.map(j=>`<option value="${j}">${jobs[j]}</option>`).join('')}</select><i class="mk"></i></div>`).join('');
+ $('#mChk').onclick=()=>{let n=0;tools.forEach((t,i)=>{const ok=$('#m'+i).value===String(i);n+=ok;$$('#match .mk')[i].className='mk '+(ok?'y':'n')});$('#mRes').textContent=n+' of 6 correct'+(n===6?'. Well done.':'. Red ones need another look.')}}
+
+/* ===== vernier ===== */
+{let R=23.46;const k=8,o=24,svg=$('#vSvg'),W=o*2+100*k;let show=false;
+ function draw(){const lines=[];for(let m=0;m<=100;m++){const x=o+m*k,l=m%10===0?26:m%5===0?17:10;lines.push(`<path d="M${x} 66v-${l}" stroke="#1b232a" stroke-width="${m%10===0?1.6:1}"/>`);if(m%10===0)lines.push(`<text x="${x}" y="30" font-size="14" font-weight="700" text-anchor="middle" fill="#1b232a">${m/10}</text>`)}
+  const vx=o+R*k,ia=Math.round((R-Math.floor(R))/0.02);let vs=`<rect x="${vx-14}" y="66" width="${49*k+28}" height="64" fill="#d8dee2" stroke="#9aa6ad"/>`;
+  for(let i=0;i<=50;i++){const x=vx+i*0.98*k,l=i%5===0?18:10,hi=show&&i===ia;vs+=`<path d="M${x} 66v${l}" stroke="${hi?'#c43a2f':'#1b232a'}" stroke-width="${hi?2.4:1}"/>`;if(i%5===0)vs+=`<text x="${x}" y="102" font-size="13" text-anchor="middle" fill="#1b232a">${i/5}</text>`}
+  svg.setAttribute('viewBox',`0 0 ${W} 140`);svg.setAttribute('width',W);svg.innerHTML=`<rect width="${W}" height="66" fill="#f3efe4"/>`+lines.join('')+vs+`<text x="${vx}" y="124" font-size="13" text-anchor="middle" fill="#c43a2f" font-weight="700">0</text>`;
+  requestAnimationFrame(()=>{$('#vern').scrollLeft=Math.max(0,vx-80)})}
+ $('#vChk').onclick=()=>{const v=parseFloat(($('#vIn').value||'').replace(',','.'));const r=$('#vRes'),mm=Math.floor(R),ia=Math.round((R-mm)/0.02);
+  if(isNaN(v)){r.textContent='Type your reading first, for example 23.46.';r.classList.remove('ok');return}
+  const ok=Math.abs(v-R)<0.005;show=true;draw();r.classList.toggle('ok',ok);r.textContent=(ok?'Correct. ':'Not quite. ')+`Main scale ${mm} mm; vernier line ${ia} lines up (red): ${ia} × 0.02 = ${(ia*0.02).toFixed(2)} mm. Reading = ${R.toFixed(2)} mm.`};
+ $('#vNew').onclick=()=>{R=Math.round((10+Math.floor(Math.random()*1500)*0.02)*100)/100;show=false;$('#vIn').value='';$('#vRes').textContent='';draw()};draw()}
+
+/* ===== rpm calculator ===== */
+{const M=[['Mild steel',25,0.08],['Aluminium',75,0.12],['Brass',50,0.10],['Cast iron',20,0.08],['Stainless steel',12,0.05]];let T=1;
+ $('#cM').innerHTML=M.map((m,i)=>`<option value="${i}">${m[0]}, Vc ${m[1]} m/min (HSS)</option>`).join('');
+ function calc(){const D=+$('#cD').value,m=M[+$('#cM').value],vc=m[1]*T,z=+$('#cZ').value,N=1000*vc/(Math.PI*D),F=m[2]*z*N;$('#cDv').textContent=D;
+  $('#cN').innerHTML=Math.round(N).toLocaleString('en-GB')+' <small>rpm</small>';$('#cG').style.width=Math.min(100,N/2500*100)+'%';$('#cF').innerHTML=Math.round(F).toLocaleString('en-GB')+' <small style="font-size:15px;color:#fff">mm/min</small>';
+  $('#cS').innerHTML=`<b>Worked sum:</b> N = (1000 × ${vc}) ÷ (π × ${D}) = ${(1000*vc).toLocaleString('en-GB')} ÷ ${(Math.PI*D).toFixed(1)} = <b>${Math.round(N)} rpm</b>. Feed: vf = ${m[2]} mm/tooth × ${z} teeth × ${Math.round(N)} = <b>${Math.round(F)} mm/min</b>.`}
+ ['cD','cM','cZ'].forEach(i=>$('#'+i).addEventListener('input',calc));
+ $('#cT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;T=+b.dataset.t;$$('#cT button').forEach(x=>x.classList.toggle('on',x===b));calc()});calc()}
+
+/* ===== up / down ===== */
+$('#udS').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#udS button').forEach(x=>x.classList.toggle('on',x===b));$('#udSvg').classList.toggle('down',b.dataset.m==='down')});
+
+/* ===== DRO exercise ===== */
+$('#dChk').onclick=()=>{const v=parseFloat(($('#dDist').value||'').replace(',','.')),d=$('#dDir').value,r=$('#dRes');const ok=Math.abs(v-27.5)<0.001&&d==='+';r.classList.toggle('ok',ok);
+ r.textContent=ok?'Correct: 40.000 − 12.500 = 27.500 mm in X+. Stop when the DRO reads 40.000.':(isNaN(v)||!d?'Enter a distance and choose a direction.':'Not quite. Target minus current: 40.000 − 12.500. The target is bigger, so the direction is X+.')};
+
+/* ===== face milling steps + order ===== */
+const STEPS=[['Wear PPE and check the machine and work area.'],['Measure the raw workpiece and read the drawing for the final thickness.'],['Clamp the workpiece on parallels in the vise.'],['Install the face mill and set the calculated spindle speed.'],['Check the spindle direction and lock the quill.'],['Start the spindle and touch off the top surface; zero Z.','Fingers well clear of the cutter.'],['Move the cutter clear, raise the knee by the depth of cut, lock the knee.'],['Feed the table steadily across the workpiece, in the up-milling direction.','Hands on the handwheel, never near the cutter.'],['Stop the spindle and wait until it stops fully; clear chips with a brush.','Never brush chips while the cutter turns.'],['Measure the thickness; take a light finishing pass if needed.'],['Deburr the edges with a file and clean the machine.']];
+$('#fmSteps').innerHTML=STEPS.map(s=>`<li>${s[0]}${s[1]?`<em>${s[1]}</em>`:''}</li>`).join('');
+{let O=[6,9,1,4,8,0,7,10,2,3,5];const L=$('#ordL');
+ const draw=(mark)=>{L.innerHTML=O.map((s,i)=>`<li class="${mark?(s===i?'y':'n'):''}"><span class="ix">${i+1}</span><span>${STEPS[s][0]}</span><span class="ud"><button type="button" data-u="${i}" aria-label="Move up">↑</button><button type="button" data-d="${i}" aria-label="Move down">↓</button></span></li>`).join('')};
+ L.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+(b.dataset.u??b.dataset.d),j=b.dataset.u!=null?i-1:i+1;if(j<0||j>=O.length)return;[O[i],O[j]]=[O[j],O[i]];draw(false);$('#oRes').textContent=''});
+ $('#oChk').onclick=()=>{draw(true);const n=O.filter((s,i)=>s===i).length;const r=$('#oRes');r.classList.toggle('ok',n===11);r.textContent=n===11?'All 11 in the right order. You know the procedure.':`${n} of 11 in the right place (green). Move the red ones and check again.`};
+ $('#oMix').onclick=()=>{O=O.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);draw(false);$('#oRes').textContent=''};draw(false)}
+
+/* ===== defects ===== */
+{const sw=(inner)=>`<svg viewBox="0 0 120 56"><rect width="120" height="56" fill="#c9ced2"/>${inner}</svg>`;
+ let wav='';for(let x=0;x<120;x+=7)wav+=`<path d="M${x} 0v56" stroke="#8a939a" stroke-width="3"/>`;
+ let rough='';let sd=7;for(let i=0;i<70;i++){sd=sd*16807%2147483647;const x=sd%120;sd=sd*16807%2147483647;const y=sd%56;rough+=`<circle cx="${x}" cy="${y}" r="1.8" fill="#6f777d"/>`}
+ let arcs='';for(let r=20;r<160;r+=9)arcs+=`<circle cx="-20" cy="28" r="${r}" fill="none" stroke="#b3b9be" stroke-width="1.2"/>`;
+ const D=[['Good surface','<img class="dimg" src="img/def_good.jpg" alt="Face-milled block in the vise with a flat, even surface">','Correct setup and speed.','Keep doing it.'],
+ ['Chatter marks','<img class="dimg" src="img/def_chatter.jpg" alt="Wavy chatter marks on a milled surface">','Loose clamping, speed too high or long overhang.','Tighten the setup, lower the speed, shorten the overhang.'],
+ ['Step between passes','<img class="dimg" src="img/def_step.jpg" alt="Face mill leaving a step in the workpiece">','Too little overlap, or the head is not square.','Overlap each pass; ask the instructor to check the head.'],
+ ['Rough surface','<img class="dimg" src="img/def_rough.jpg" alt="Milled surface with heavy overlapping cutter marks">','Blunt cutter or feeding too fast.','Sharp cutter and a slower, steady feed.'],
+ ['Uneven thickness','<img class="dimg" src="img/def_uneven.jpg" alt="Milled slot with uneven, poorly finished edges">','Work not seated on the parallels, or dirt under it.','Clean the vise and tap the workpiece down.'],
+ ['Sharp burrs','<img class="dimg" src="img/def_burrs.jpg" alt="Sharp burrs along the edge of a milled part">','Edges not finished after cutting.','Deburr with a file.']];
+ $('#defects').innerHTML=D.map(d=>`<div class="cardc">${d[1]}<b>${d[0]}</b><p><b style="display:inline;font-size:13px">Cause:</b> ${d[2]}</p><p><b style="display:inline;font-size:13px">Fix:</b> ${d[3]}</p></div>`).join('')}
+
+/* ===== face milling animation ===== */
+{let x=120,run=false,t0=0,ch=[];const g=$('#fmW'),u=$('#fmU'),te=$('#fmTeeth'),cg=$('#fmCh'),tx=$('#fmTxt');
+ function draw(t){g.setAttribute('transform',`translate(${x} 0)`);const a=Math.max(300,10+x),b=240+x;u.setAttribute('x',a);u.setAttribute('width',Math.max(0,b-a));te.setAttribute('transform',`translate(${-((t||0)*0.09%30)} 0)`);
+  tx.textContent=b<=300?'Done: a flat face. Measure it.':(10+x<300?'Cutting 0.5 mm off the top':'Rough top: 0.5 mm to remove');
+  cg.innerHTML=ch.map(c=>`<rect x="${c.x}" y="${c.y}" width="4" height="3" fill="#c9832a" transform="rotate(${c.r} ${c.x} ${c.y})"/>`).join('')}
+ function loop(t){if(!run)return;const dt=Math.min(40,t-(t0||t));t0=t;x-=dt*0.05;
+  if(10+x<300&&240+x>300&&Math.random()<0.5)ch.push({x:300,y:106,vx:1+Math.random()*2,vy:-2-Math.random()*2,r:Math.random()*90});
+  ch.forEach(c=>{c.x+=c.vx;c.y+=c.vy;c.vy+=0.25;c.r+=8});ch=ch.filter(c=>c.y<186);
+  if(240+x<-20){run=false;$('#fmP').textContent='Play'}draw(t);if(run)requestAnimationFrame(loop)}
+ $('#fmP').onclick=()=>{if(240+x<-20)x=300;run=!run;$('#fmP').textContent=run?'Pause':'Play';t0=0;if(run)requestAnimationFrame(loop)};
+ $('#fmR').onclick=()=>{run=false;x=300;ch=[];$('#fmP').textContent='Play';draw(0)};draw(0)}
+
+/* ===== videos ===== */
+const inClaude=/claude|anthropic/.test(location.hostname);
+const embed=u=>{let m=u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);if(m)return 'https://www.youtube-nocookie.com/embed/'+m[1];m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/);if(m)return 'https://drive.google.com/file/d/'+m[1]+'/preview';return u};
+$$('.vid').forEach(el=>{const id=el.dataset.v,v=CONFIG.videos[id],n=id.slice(1);let media;
+ if(v.file)media=`<video controls preload="none" playsinline src="${esc(v.file)}"${v.poster?` poster="${esc(v.poster)}"`:''}></video>`;
+ else if(v.url&&!inClaude)media=`<iframe src="${esc(embed(v.url))}" title="${esc(v.t)}" loading="lazy" allowfullscreen allow="encrypted-media; picture-in-picture"></iframe>`;
+ else if(v.url)media=`<a href="${esc(v.url)}" target="_blank" rel="noopener" style="display:block;text-decoration:none"><div class="ph16"><div><svg><use href="#play"/></svg><div style="font-weight:700;margin-top:6px">Watch the video</div></div></div></a>`;
+ else media=`<div class="ph16"><div><svg><use href="#play"/></svg><div style="font-weight:700;margin-top:6px">Workshop video coming soon</div><div class="small" style="opacity:.8">Recorded at the FKMP workshop, UTHM</div></div></div>`;
+ el.innerHTML=media+`<div class="cap"><b>Video ${n}: ${esc(v.t)}</b><span>${esc(v.len)}</span></div>`+(!v.file&&!v.url?`<details><summary>What this video shows</summary><ol style="margin:4px 0;padding-left:18px">${v.shots.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></details>`:'')});
+
+/* ===== QR codes ===== */
+function qr(id,url,empty){const el=$('#'+id);if(!el)return;if(!url){el.textContent=empty;return}try{el.textContent='';new QRCode(el,{text:url,width:256,height:256,correctLevel:QRCode.CorrectLevel.M})}catch(e){el.textContent='QR code unavailable offline'}}
+qr('qrMod',CONFIG.moduleUrl,'Link coming soon');
+
+/* ===== certificate ===== */
+function cert(){const n=Object.values(st.u).filter(Boolean).length,f=st.fin,pass=f!=null&&f>=12;const d=new Date();const ds=d.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()]+' '+d.getFullYear();
+ const corner='<svg viewBox="0 0 34 34" aria-hidden="true"><path d="M2 32V8a6 6 0 0 1 6-6h24" fill="none" stroke="#b8892b" stroke-width="2"/><path d="M7 32V12a5 5 0 0 1 5-5h20" fill="none" stroke="#d8b86a" stroke-width="1"/><circle cx="8" cy="8" r="2.6" fill="#c8102e"/></svg>';
+ const rays=Array.from({length:24},(_,i)=>`<path d="M31 31L31 2" transform="rotate(${i*15} 31 31)" stroke="#d8b86a" stroke-width="1.4"/>`).join('');
+ const seal=`<svg class="seal" viewBox="0 0 62 62" aria-hidden="true">${rays}<circle cx="31" cy="31" r="24" fill="#b8892b"/><circle cx="31" cy="31" r="21" fill="none" stroke="#fff3cf" stroke-width="1" stroke-dasharray="2 2"/><circle cx="31" cy="31" r="17" fill="#c99a37"/><path d="M23 31l6 6 11-12" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+ $('#cert').innerHTML=`<div class="cf"><span class="cn a">${corner}</span><span class="cn b">${corner}</span><span class="cn c">${corner}</span><span class="cn d">${corner}</span>
+<img class="lg" src="img/uthm-logo.png" alt="Universiti Tun Hussein Onn Malaysia"><div class="fac">Faculty of Mechanical and Manufacturing Engineering</div>
+<div class="t">Certificate</div><div class="t2">of completion</div><div class="orn"><i></i><b></b><i></i></div>
+<p class="pr">This is proudly presented to</p><div class="nm2">${esc(st.name||'Your name')}</div>${st.mat?`<div class="mt">MATRIC NO. ${esc(st.mat)}</div>`:''}
+<p class="bd">for completing the interactive e-module</p><div class="md">Conventional Milling Machine Operations</div>
+<div class="sts"><div><b>${n} / 6</b>Units complete</div><div><b>${f==null?'–':f+' / 15'}</b>Final assessment</div>${st.pre!=null?`<div><b>${st.pre} / 5</b>Pre-test</div>`:''}</div>${pass?'<div class="badge">Ready for the workshop</div>':''}
+<div class="ft"><div class="sg"><em>${ds}</em><span>Date</span></div>${seal}<div class="sg"><em></em><span>Lecturer's signature</span></div></div></div>`}
+$('#cName').value=st.name||'';$('#cMat').value=st.mat||'';
+$('#cName').addEventListener('input',e=>{st.name=e.target.value.slice(0,60);save();cert()});$('#cMat').addEventListener('input',e=>{st.mat=e.target.value.slice(0,20);save();cert()});
+
+/* ===== certificate download (drawn on a canvas, so it works offline and on phones) ===== */
+(function(){
+ const W=1754,H=1240,NAVY='#1f2d6b',GOLD='#b8892b',GOLD2='#d8b86a',RED='#c8102e',INK='#1b232a',MUT='#56616b';
+ const HD=getComputedStyle(document.documentElement).getPropertyValue('--hd').trim()||'Arial,sans-serif',SER='Georgia,"Times New Roman",serif';
+ let logo=null;const lp=new Promise(r=>{const i=new Image();i.onload=()=>{logo=i;r()};i.onerror=()=>r();i.src='img/uthm-logo.png'});
+ function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+ function txt(c,t,x,y,font,col,ls){c.font=font;c.fillStyle=col;try{c.letterSpacing=(ls||0)+'px'}catch(e){}c.fillText(t,x,y);try{c.letterSpacing='0px'}catch(e){}}
+ function fit(c,t,font,size,max){let s=size;do{c.font=font.replace('#',s)}while(c.measureText(t).width>max&&(s-=2)>20);return font.replace('#',s)}
+ function corner(c,x,y,sx,sy){c.save();c.translate(x,y);c.scale(sx*3,sy*3);c.lineWidth=2;c.strokeStyle=GOLD;c.beginPath();c.moveTo(2,32);c.lineTo(2,8);c.arcTo(2,2,8,2,6);c.lineTo(32,2);c.stroke();
+  c.lineWidth=1;c.strokeStyle=GOLD2;c.beginPath();c.moveTo(7,32);c.lineTo(7,12);c.arcTo(7,7,12,7,5);c.lineTo(32,7);c.stroke();c.fillStyle=RED;c.beginPath();c.arc(8,8,2.6,0,7);c.fill();c.restore()}
+ function draw(){
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.textAlign='center';c.textBaseline='alphabetic';
+  const n=Object.values(st.u).filter(Boolean).length,f=st.fin,pass=f!=null&&f>=12,d=new Date();
+  const ds=d.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()]+' '+d.getFullYear();
+  let g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,NAVY);g.addColorStop(.5,'#2b3f8f');g.addColorStop(1,NAVY);c.fillStyle=g;c.fillRect(0,0,W,H);
+  const m=26;g=c.createRadialGradient(W/2,H*.4,50,W/2,H*.4,W*.65);g.addColorStop(0,'#fffdf7');g.addColorStop(.45,'#fffaf0');g.addColorStop(1,'#f5ead2');c.fillStyle=g;c.fillRect(m,m,W-2*m,H-2*m);
+  c.strokeStyle=GOLD;c.lineWidth=4;c.strokeRect(m+2,m+2,W-2*m-4,H-2*m-4);c.strokeStyle=GOLD2;c.lineWidth=2;c.strokeRect(m+22,m+22,W-2*m-44,H-2*m-44);
+  const k=m+12,S=102;corner(c,k,k,1,1);corner(c,W-k,k,-1,1);corner(c,k,H-k,1,-1);corner(c,W-k,H-k,-1,-1);
+  if(logo){const ww=900,hh=ww*logo.height/logo.width;c.globalAlpha=.045;c.drawImage(logo,(W-ww)/2,H*.55-hh/2,ww,hh);c.globalAlpha=1;
+   const lw=330,lh=lw*logo.height/logo.width;c.drawImage(logo,(W-lw)/2,78,lw,lh)}
+  txt(c,'FACULTY OF MECHANICAL AND MANUFACTURING ENGINEERING',W/2,240,'700 30px '+HD,NAVY,3);
+  txt(c,'Certificate',W/2,352,'700 104px '+SER,NAVY,2);
+  txt(c,'OF COMPLETION',W/2,404,'700 34px '+HD,GOLD,12);
+  g=c.createLinearGradient(W/2-330,0,W/2+330,0);g.addColorStop(0,'#b8892b00');g.addColorStop(.5,GOLD);g.addColorStop(1,'#b8892b00');c.fillStyle=g;c.fillRect(W/2-330,440,660,2);
+  c.save();c.translate(W/2,441);c.rotate(Math.PI/4);c.fillStyle=RED;c.fillRect(-9,-9,18,18);c.restore();
+  txt(c,'This is proudly presented to',W/2,510,'italic 36px '+SER,MUT);
+  const nm=st.name||'Your name';const nf=fit(c,nm,'italic 700 #px '+SER,84,1180);txt(c,nm,W/2,606,nf,'#7a1f45');
+  c.fillStyle=GOLD;c.fillRect(W/2-560,630,1120,3);
+  let y=680;if(st.mat){txt(c,'MATRIC NO. '+st.mat,W/2,678,'600 30px '+HD,MUT,3);y=700}
+  txt(c,'for completing the interactive e-module',W/2,y+40,'34px '+HD,'#333d45');
+  txt(c,'Conventional Milling Machine Operations',W/2,y+98,'800 52px '+HD,NAVY);
+  const boxes=[[n+' / 6','Units complete'],[f==null?'–':f+' / 15','Final assessment']];if(st.pre!=null)boxes.push([st.pre+' / 5','Pre-test']);
+  const bw=240,bh=104,gap=28,bx0=W/2-(boxes.length*bw+(boxes.length-1)*gap)/2,by=y+138;
+  boxes.forEach((b,i)=>{const x=bx0+i*(bw+gap);rr(c,x,by,bw,bh,14);c.fillStyle='#fffdf7';c.fill();c.lineWidth=2;c.strokeStyle=GOLD2;c.stroke();
+   txt(c,b[0],x+bw/2,by+52,'800 42px '+HD,NAVY);txt(c,b[1],x+bw/2,by+86,'26px '+HD,MUT)});
+  if(pass){c.font='800 28px '+HD;const t='READY FOR THE WORKSHOP',tw=c.measureText(t).width+70;rr(c,W/2-tw/2,by+bh+22,tw,50,25);c.fillStyle=RED;c.fill();txt(c,t,W/2,by+bh+57,'800 28px '+HD,'#fff',2)}
+  const fy=H-150;c.fillStyle=INK;c.fillRect(230,fy,470,2);c.fillRect(W-700,fy,470,2);
+  txt(c,ds,465,fy-14,'italic 38px '+SER,INK);txt(c,'Date',465,fy+40,'28px '+HD,MUT);txt(c,"Lecturer's signature",W-465,fy+40,'28px '+HD,MUT);
+  const sx=W/2,sy=fy-20;c.strokeStyle=GOLD2;c.lineWidth=4;for(let i=0;i<24;i++){const a=i*Math.PI/12;c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+Math.cos(a)*90,sy+Math.sin(a)*90);c.stroke()}
+  c.fillStyle=GOLD;c.beginPath();c.arc(sx,sy,72,0,7);c.fill();c.setLineDash([6,6]);c.strokeStyle='#fff3cf';c.lineWidth=3;c.beginPath();c.arc(sx,sy,63,0,7);c.stroke();c.setLineDash([]);
+  c.fillStyle='#c99a37';c.beginPath();c.arc(sx,sy,51,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=11;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(sx-24,sy);c.lineTo(sx-6,sy+18);c.lineTo(sx+27,sy-18);c.stroke();
+  return cv}
+ const box=document.createElement('div');box.id='cdl';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','Your certificate');
+ box.innerHTML='<div class="bx"><b style="font:800 20px var(--hd)">Your certificate is ready</b><img alt="Your certificate of completion"><p id="cdlS" role="status" style="font-weight:700;color:#1f2d6b"></p><p class="small" style="color:#56616b">If it does not download: on a phone, press and hold the picture and choose <b>Save image</b>. On a computer, right-click it and choose <b>Save image as</b>.</p><div class="row"><button class="btn" type="button" id="cdlD" data-k="pdf" style="background:#1f2d6b;border-color:#1f2d6b">Download PDF</button><button class="btn" type="button" id="cdlP" data-k="png" style="background:#1f2d6b;border-color:#1f2d6b">Download PNG</button><button class="btn" type="button" id="cdlX" style="background:#fff;color:#1b232a;border-color:#ccc">Close</button></div></div>';
+ document.body.appendChild(box);let url=null,files={},base='Certificate',dlNs=null;
+ try{if(window.claude&&typeof claude.use==='function')claude.use('downloads').then(x=>{dlNs=x}).catch(()=>{})}catch(e){}
+ const say=t=>{$('#cdlS').textContent=t};
+ // a one-page A4 landscape PDF that holds the certificate picture (JPEG)
+ function pdf(jpg,w,h){const en=new TextEncoder(),parts=[],offs=[];let len=0;const put=x=>{const b=typeof x==='string'?en.encode(x):x;parts.push(b);len+=b.length};
+  const PW=841.89,PH=595.28,obj=(n,body)=>{offs[n]=len;put(n+' 0 obj\n');put(body);put('\nendobj\n')};
+  put('%PDF-1.4\n');put(new Uint8Array([37,226,227,207,211,10]));
+  obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
+  obj(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PW} ${PH}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>`);
+  offs[4]=len;put(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`);put(jpg);put('\nendstream\nendobj\n');
+  const cs=`q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;obj(5,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`);
+  obj(6,'<</Title(Certificate of Completion - Conventional Milling Machine Operations)/Producer(Milling e-module)>>');
+  const x=len;put('xref\n0 7\n0000000000 65535 f \n'+offs.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join(''));
+  put(`trailer\n<</Size 7/Root 1 0 R/Info 6 0 R>>\nstartxref\n${x}\n%%EOF\n`);return new Blob(parts,{type:'application/pdf'})}
+ const toBlob=(cv,t,q)=>new Promise(r=>cv.toBlob(r,t,q));
+ async function saveIt(k){const b=files[k];if(!b)return;const fn=base+'.'+k;
+  if(dlNs){say('');try{await dlNs.save({filename:fn,data:b});say((k==='pdf'?'PDF':'PNG')+' saved.')}catch(e){const c=e&&e.code;
+    say(c==='declined'?'Download cancelled.':c==='rate_limited'?'Please wait a moment, then try again.':c==='host_unavailable'?'This app cannot save files. Open the e-module in a web browser, or save the picture below.':'The download is not available here. Save the picture below instead.')}}
+  else{try{const u=URL.createObjectURL(b),t=document.createElement('a');t.href=u;t.download=fn;document.body.appendChild(t);t.click();t.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}catch(e){}}}
+ $('#cdlD').addEventListener('click',()=>saveIt('pdf'));$('#cdlP').addEventListener('click',()=>saveIt('png'));
+ const close=()=>box.classList.remove('on');$('#cdlX').addEventListener('click',close);box.addEventListener('click',e=>{if(e.target===box)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ async function make(k){
+  if(!(st.name||'').trim()){alertBox();return}
+  await lp;try{await document.fonts.ready}catch(e){}
+  const cv=draw();base='Certificate_'+(st.name||'student').trim().replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
+  const png=await toBlob(cv,'image/png'),jpg=new Uint8Array(await (await toBlob(cv,'image/jpeg',0.95)).arrayBuffer());
+  files={png,pdf:pdf(jpg,cv.width,cv.height)};
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(png);box.querySelector('img').src=url;say('');
+  box.classList.add('on');$(k==='pdf'?'#cdlD':'#cdlP').focus();saveIt(k)}
+ $('#certPdf').addEventListener('click',()=>make('pdf'));$('#certPng').addEventListener('click',()=>make('png'));
+ function alertBox(){const i=$('#cName');i.focus();i.style.outline='3px solid #c8102e';i.placeholder='Type your name first';setTimeout(()=>i.style.outline='',2500)}
+})();
+
+/* ===== start ===== */
+updMap();cert();
+const hm=location.hash.match(/^#page-(\d+)$/);if(hm)pos=Math.min(N-1,+hm[1]);
+sizeUp();
+}
+</script>
+</body>
+</html>
